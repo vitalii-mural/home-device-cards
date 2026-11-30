@@ -43,6 +43,7 @@ the browser, for example `/local/home-device-cards.js?v=2`.
 - `custom:home-air-card`
 - `custom:home-river-card`
 - `custom:home-socket-card`
+- `custom:home-sockets-card`
 - `custom:home-light-card`
 - `custom:home-room-card`
 - `custom:home-outage-card`
@@ -56,6 +57,32 @@ Select entities and names in each card's visual editor. Entity defaults were
 cleared for this repository; existing installations should keep their explicit
 card configuration. Device features require matching entities/integrations;
 these cards do not add device protocol support.
+
+### Compact socket list
+
+`custom:home-sockets-card` groups multiple sockets in the approved compact layout.
+Each row has a separate round power button, current power, voltage, current, and
+today's energy. Clicking a reading opens its entity history. Switching waits for
+the relay's reported state; unavailable relays cannot be controlled.
+
+```yaml
+type: custom:home-sockets-card
+title: Розетки
+sockets:
+  - name: Туалет
+    switch_entity: switch.example_socket
+    power_entity: sensor.example_socket_power
+    voltage_entity: sensor.example_socket_voltage
+    current_entity: sensor.example_socket_current
+    energy_daily_entity: sensor.example_socket_energy_daily
+```
+
+Add both sockets through the visual editor's repeatable **Розетки** list.
+Sensor fields are optional; unconfigured or unavailable readings show `—`.
+`energy_daily_entity` must be a **daily consumption** sensor, such as a daily
+Utility Meter. Do not bind a lifetime/cumulative energy total to this field.
+Creating daily/monthly meters and configuring energy statistics are separate
+tasks; this card does not create helpers, reset meters, or calculate monthly use.
 
 Select a `switch` entity for the light card. The card shows the relay state
 and has a switch to turn the light on or off. Click the icon or name to open

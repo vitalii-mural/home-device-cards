@@ -1,3 +1,8 @@
+## 1.1.26
+
+- Add a compact socket list with per-device power controls, voltage, current, daily consumption and direct history links.
+- Support repeatable visual configuration, unit conversion, unavailable readings and independent state-confirmed switching.
+
 ## 1.1.25
 
 - Fix relay card clicks to open the History view directly instead of the default control view.

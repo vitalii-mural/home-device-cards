@@ -35,6 +35,7 @@ const HOME_DEVICE_CARD_DEFAULTS = {
   },
   leak_list: { sensors: [] },
   rooms: { rooms: [] },
+  sockets: { sockets: [] },
   room: {
     room_temperature_entity: null,
     humidity_entity: null,
@@ -159,6 +160,7 @@ const HOME_DEVICE_CARD_FIELDS = {
   ],
   leak_list: [],
   rooms: [],
+  sockets: [],
   room: [
     ['room_temperature_entity', 'Температура кімнати', 'sensor'],
     ['humidity_entity', 'Вологість кімнати', 'sensor'],
@@ -249,6 +251,7 @@ const HOME_DEVICE_CARD_META = {
   door: ['home-door-card', 'Датчик дверей', 'Стан дверей, вібрація та заряд батареї.'],
   leak_list: ['home-leak-list-card', 'Протікання води', 'Список станів датчиків протікання.'],
   rooms: ['home-rooms-card', 'Мікроклімат', 'Список температури та вологості по кімнатах.'],
+  sockets: ['home-sockets-card', 'Розетки', 'Компактний список розеток: потужність, напруга, струм і споживання сьогодні.'],
   room: ['home-room-card', 'Температура й вологість', 'Показує температуру, вологість і заряд батареї датчика.'],
   light: ['home-light-card', 'Підсвітка', 'Показує стан підсвітки та керує реле.'],
   motion: ['home-motion-card', 'Рух і присутність', 'Компактний стан датчика руху, час активності й історія.'],

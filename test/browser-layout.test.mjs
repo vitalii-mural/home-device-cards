@@ -61,6 +61,135 @@ function intersects(left, right) {
   );
 }
 
+async function mountSockets(page) {
+  await page.evaluate(() => {
+    const state = (value, unit) => ({ state: value, attributes: { unit_of_measurement: unit } });
+    window.socketCalls = [];
+    window.socketHass = { ...window.fixture.hass, states: {
+      'switch.outlet_a': state('on'), 'switch.outlet_b': state('off'),
+      'sensor.outlet_power': state('0.042', 'kW'),
+      'sensor.outlet_voltage': state('231000', 'mV'),
+      'sensor.outlet_current': state('190', 'mA'),
+      'sensor.outlet_daily': state('280', 'Wh'),
+    }, callService: async (...args) => { window.socketCalls.push(args); } };
+    const card = document.createElement('home-sockets-card');
+    card.setConfig({ sockets: [
+      { name: 'Туалет', switch_entity: 'switch.outlet_a', power_entity: 'sensor.outlet_power', voltage_entity: 'sensor.outlet_voltage', current_entity: 'sensor.outlet_current', energy_daily_entity: 'sensor.outlet_daily' },
+      { name: 'Розетка 2', switch_entity: 'switch.outlet_b' },
+    ] });
+    document.querySelector('main').append(card);
+    card.hass = window.socketHass;
+    card.addEventListener('hass-more-info', event => { window.socketHistory = event.detail; });
+    window.socketList = card;
+  });
+  return page.locator('home-sockets-card');
+}
+
+test('socket list shows converted readings, opens history and waits for each relay confirmation', async () => {
+  const page = await openFixture(390);
+  try {
+    const card = await mountSockets(page);
+    const first = card.locator('.outlets-row').nth(0), second = card.locator('.outlets-row').nth(1);
+    assert.equal(await first.locator('[data-key="power_entity"] [data-value]').innerText(), '42');
+    assert.equal(await first.locator('[data-key="voltage_entity"] [data-value]').innerText(), '231');
+    assert.equal(await first.locator('[data-key="current_entity"] [data-value]').innerText(), '0,19');
+    assert.equal(await first.locator('[data-key="energy_daily_entity"] [data-value]').innerText(), '0,28');
+    assert.equal(await second.locator('[data-key="energy_daily_entity"] [data-value]').innerText(), '—');
+    await first.locator('[data-key="voltage_entity"]').click();
+    assert.deepEqual(await page.evaluate(() => window.socketHistory), { entityId: 'sensor.outlet_voltage', view: 'history' });
+    await first.locator('.outlets-toggle').click();
+    assert.equal(await first.locator('.outlets-toggle').getAttribute('aria-pressed'), 'true');
+    assert.equal(await first.locator('.outlets-toggle').getAttribute('aria-busy'), 'true');
+    await second.locator('.outlets-toggle').click();
+    assert.deepEqual(await page.evaluate(() => window.socketCalls), [
+      ['switch', 'turn_off', { entity_id: 'switch.outlet_a' }],
+      ['switch', 'turn_on', { entity_id: 'switch.outlet_b' }],
+    ]);
+    await page.evaluate(() => {
+      window.socketHass.states['switch.outlet_a'] = { state: 'off', attributes: {} };
+      window.socketList.hass = { ...window.socketHass };
+    });
+    assert.equal(await first.locator('.outlets-toggle').getAttribute('aria-busy'), 'false');
+    assert.equal(await first.locator('.outlets-toggle').getAttribute('aria-pressed'), 'false');
+    assert.equal(await second.locator('.outlets-toggle').getAttribute('aria-busy'), 'true');
+    await page.evaluate(() => {
+      window.socketList.remove();
+      window.pendingAfterDisconnect = window.socketList._outletPending.size;
+      document.querySelector('main').append(window.socketList);
+      window.socketHass.states['switch.outlet_b'] = { state: 'unavailable', attributes: {} };
+      window.socketList.hass = { ...window.socketHass };
+    });
+    assert.equal(await page.evaluate(() => window.pendingAfterDisconnect), 0);
+    assert.equal(await second.locator('.outlets-toggle').isDisabled(), true);
+    assert.equal(await second.locator('.outlets-status').innerText(), 'Немає зв’язку');
+  } finally { await page.close(); }
+});
+
+test('socket list ignores stale failures and clears an unconfirmed command after timeout', async () => {
+  const page = await openFixture(390);
+  try {
+    const card = await mountSockets(page);
+    await page.clock.install();
+    await page.evaluate(() => {
+      window.socketHass.callService = () => new Promise((resolve, reject) => { window.rejectOldSocket = reject; });
+    });
+    await card.locator('.outlets-toggle').first().click();
+    await page.evaluate(() => {
+      const config = window.socketList._config;
+      window.socketList.setConfig(config);
+      window.rejectOldSocket(new Error('Old request failed'));
+    });
+    assert.equal(await card.locator('[data-live="error"]').isVisible(), false);
+    assert.equal(await card.locator('.outlets-toggle').first().getAttribute('aria-busy'), 'false');
+    await page.evaluate(() => { window.socketHass.callService = async () => {}; });
+    await card.locator('.outlets-toggle').first().click();
+    await page.clock.fastForward(15001);
+    assert.match(await card.locator('[data-live="error"]').innerText(), /15 секунд/);
+    assert.equal(await card.locator('.outlets-toggle').first().isEnabled(), true);
+    await page.evaluate(() => { window.socketHass.callService = async () => { throw new Error('Fixture rejection'); }; });
+    await card.locator('.outlets-toggle').first().click();
+    await page.waitForFunction(() => window.socketList._error === 'Fixture rejection');
+    assert.equal(await card.locator('.outlets-toggle').first().getAttribute('aria-pressed'), 'true');
+    assert.equal(await card.locator('.outlets-toggle').first().isEnabled(), true);
+  } finally { await page.close(); }
+});
+
+test('socket list fits compact touch cards and keeps circular controls in both themes', async () => {
+  const page = await openFixture(900, 1200, { isMobile: true, hasTouch: true });
+  try {
+    const card = await mountSockets(page);
+    for (const width of [280, 320, 360, 390, 600]) {
+      for (const darkMode of [false, true]) {
+        await page.evaluate(({ width, darkMode }) => {
+          window.socketList.style.width = `${width}px`;
+          window.socketList.hass = { ...window.socketHass, themes: { darkMode } };
+        }, { width, darkMode });
+        const layout = await card.evaluate(element => {
+          const root = element.shadowRoot, panel = root.querySelector('.outlets-card');
+          return { overflow: panel.scrollWidth > panel.clientWidth, rows: [...root.querySelectorAll('.outlets-row')].map(row => {
+            const button = row.querySelector('.outlets-toggle').getBoundingClientRect();
+            const content = row.querySelector('.outlets-content').getBoundingClientRect();
+            return { width: button.width, height: button.height, gap: button.left - content.right,
+              overflow: row.scrollWidth > row.clientWidth,
+              metrics: [...row.querySelectorAll('.outlets-reading')].every(metric => metric.scrollWidth <= metric.clientWidth + 1) };
+          }) };
+        });
+        assert.equal(layout.overflow, false, `panel ${width}`);
+        for (const row of layout.rows) {
+          assert.equal(row.width, 44); assert.equal(row.height, 44);
+          assert.ok(row.gap >= 15); assert.equal(row.overflow, false, `row ${width}`);
+          assert.equal(row.metrics, true, `metrics ${width}`);
+        }
+      }
+    }
+    await page.evaluate(() => {
+      window.socketList.style.width = '390px';
+      window.socketList.hass = { ...window.socketHass, themes: { darkMode: false } };
+    });
+    await card.screenshot({ path: '../output/sockets-implemented.png' });
+  } finally { await page.close(); }
+});
+
 test("sensor cards reflect leak, door, vibration, battery and unavailable states", async () => {
   const page = await openFixture(360);
   try {
