@@ -75,12 +75,16 @@ test('alarm keypad opens on demand and only confirms disarming after a state upd
       };
       window.alarmFixture = {
         calls,
-        setState(state, darkMode = false) {
+        setState(state, darkMode = false, attributes = {}) {
           card.hass = { ...hass, themes: { darkMode }, states: {
-            [entity]: { state, attributes: {
+            [entity]: { state, last_changed: new Date().toISOString(), attributes: {
               code_format: state === 'disarmed' ? null : 'number',
               code_arm_required: false,
               supported_features: 6,
+              ...attributes,
+            } },
+            'binary_sensor.example_door': { state: 'on', attributes: {
+              friendly_name: 'Вхідні двері', device_class: 'door',
             } },
           } };
         },
@@ -105,12 +109,24 @@ test('alarm keypad opens on demand and only confirms disarming after a state upd
     await keypad.getByRole('button', { name: '1', exact: true }).click();
     await keypad.getByRole('button', { name: '2', exact: true }).click();
     assert.deepEqual(await page.evaluate(() => window.alarmFixture.calls), []);
-    await page.evaluate(() => window.alarmFixture.setState('pending', true));
+    await page.evaluate(() => window.alarmFixture.setState('pending', true, {
+      delay: 20, open_sensors: { 'binary_sensor.example_door': 'on' },
+    }));
+    assert.match(await alarm.locator('.alarm-countdown').textContent(), /^(19|20) с$/);
+    assert.equal(await alarm.locator('.alarm-causes').textContent(), 'Вхідні двері · відчинено');
     await keypad.getByRole('button', { name: '3', exact: true }).click();
     assert.deepEqual(await page.evaluate(() => window.alarmFixture.calls), [
       ['alarm_control_panel', 'alarm_disarm', { entity_id: 'alarm_control_panel.example', code: '0123' }],
     ]);
     await keypad.getByText('Охорону не знято. Спробуйте ще раз.').waitFor();
+    await page.evaluate(() => window.alarmFixture.setState('triggered', true, {
+      open_sensors: { 'binary_sensor.example_door': 'on' },
+    }));
+    assert.equal(await alarm.locator('.alarm-status').textContent(), 'Тривога');
+    assert.equal(await alarm.locator('.alarm-countdown').isVisible(), false);
+    assert.equal(await alarm.locator('.alarm-icon').evaluate(e => getComputedStyle(e).animationName), 'home-alarm-pulse');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await alarm.locator('.alarm-icon').evaluate(e => getComputedStyle(e).animationName), 'none');
     assert.equal(await keypad.getByRole('img', { name: 'Введено 0 із 4 цифр' }).isVisible(), true);
     for (const digit of '0432') await page.keyboard.press(digit);
     await page.evaluate(() => window.alarmFixture.setState('disarmed', true));

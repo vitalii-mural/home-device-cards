@@ -1,3 +1,9 @@
+## 1.1.31
+
+- Give the alarm card a distinct pulsing alert state and show the sensors that triggered it.
+- Show an exit and entry countdown when the panel provides its delay.
+- Add icons for Away, Night, disarming, and the sensors that triggered the alarm.
+
 ## 1.1.30
 
 - Add an alarm card with Away and Night controls and an on-demand keypad.
