@@ -1,4 +1,4 @@
-// Home Device Cards v1.1.28 — bundled base and standalone cards.
+// Home Device Cards v1.1.29 — bundled base and standalone cards.
 /* Lucide icon license:
 ISC License
 
@@ -897,13 +897,16 @@ const HOME_TV_CARD_STYLE = `
 // One power-control skin for every standalone device card. Card-specific rules
 // must not change its geometry, icon placement, or state colors.
 const HOME_POWER_BUTTON_STYLE = `
-:host{--power-on:#42684e;--power-on-ink:#fff;--power-border:#8b9790;--power-unavailable-bg:#f0f1ef;--power-unavailable-border:#cbd0ca;--power-unavailable-ink:#a1a9a3}
-:host([dark]){--power-on:#a5cfaf;--power-on-ink:#172b1d;--power-border:#829088;--power-unavailable-bg:#2d3230;--power-unavailable-border:#535d57;--power-unavailable-ink:#69776e}
-.single-card button.home-power.home-power{box-sizing:border-box;appearance:none;display:grid;place-items:center;position:relative;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin:0;border:1.5px solid var(--power-border);border-radius:50%;background:var(--k-card);color:var(--k-muted);line-height:0;box-shadow:none;opacity:1;touch-action:manipulation}
-.single-card button.home-power.home-power[data-power-state=on]{background:var(--power-on);border-color:var(--power-on);color:var(--power-on-ink)}
-.single-card button.home-power.home-power[data-power-state=unavailable]{background:var(--power-unavailable-bg);border:1.5px dashed var(--power-unavailable-border);color:var(--power-unavailable-ink);cursor:not-allowed}
-.single-card button.home-power.home-power>svg{display:block;grid-area:1/1;width:20px;height:20px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.single-card button.home-power.home-power .home-power-spinner{display:none;position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:home-pending-spin .75s linear infinite}
+:host{--power-on:#e4eee1;--power-on-ink:#3d704a;--power-on-border:#a2b99b;--power-border:#c7cec7;--power-unavailable-bg:#f3f4f1;--power-unavailable-border:#e6e9e3;--power-unavailable-ink:#b6bdb5}
+:host([dark]){--power-on:#304438;--power-on-ink:#aed3b4;--power-on-border:#647f69;--power-border:#65716a;--power-unavailable-bg:#2b302e;--power-unavailable-border:#39423c;--power-unavailable-ink:#626f66}
+.single-card button.home-power.home-power{box-sizing:border-box;appearance:none;display:grid;place-items:center;position:relative;flex:0 0 var(--power-size,44px);width:var(--power-size,44px);min-width:var(--power-size,44px);height:var(--power-size,44px);min-height:var(--power-size,44px);padding:0;margin:0;border:1px solid var(--power-border);border-radius:50%;background:var(--k-card);color:var(--k-muted);line-height:0;box-shadow:none;opacity:1;touch-action:manipulation}
+.single-card button.home-power.home-power[data-power-size=sm]{--power-size:36px;--power-icon-size:18px}
+.single-card button.home-power.home-power[data-power-size=lg]{--power-size:52px;--power-icon-size:24px}
+@media(pointer:coarse){.single-card button.home-power.home-power[data-power-size=sm]{--power-size:44px}}
+.single-card button.home-power.home-power[data-power-state=on]{background:var(--power-on);border-color:var(--power-on-border);color:var(--power-on-ink)}
+.single-card button.home-power.home-power[data-power-state=unavailable]{background:var(--power-unavailable-bg);border:1px solid var(--power-unavailable-border);color:var(--power-unavailable-ink);cursor:not-allowed}
+.single-card button.home-power.home-power>svg{display:block;grid-area:1/1;width:var(--power-icon-size,20px);height:var(--power-icon-size,20px);margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.single-card button.home-power.home-power .home-power-spinner{display:none;position:absolute;inset:0;margin:auto;width:var(--power-icon-size,20px);height:var(--power-icon-size,20px);border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:home-pending-spin .75s linear infinite}
 .single-card button.home-power.home-power[data-power-busy=true]>svg{visibility:hidden}
 .single-card button.home-power.home-power[data-power-busy=true] .home-power-spinner{display:block}
 .single-card button.home-power.home-power:focus-visible{outline:2px solid var(--k-accent);outline-offset:3px}
@@ -1498,11 +1501,11 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
 
   _updateCardDynamic() {}
 
-  _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '' }) {
+  _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '', size = 'md' }) {
     const state = available ? (on ? 'on' : 'off') : 'unavailable';
     return `<button type="button" class="home-power ${this._escape(className)}" data-action="${this._escape(action)}"
       data-entity="${this._escape(entity || '')}" data-power-entity="${this._escape(entity || '')}" data-power-state="${state}"
-      ${command ? `data-command="${this._escape(command)}"` : ''}
+      ${size === 'sm' || size === 'lg' ? `data-power-size="${size}" ` : ''}${command ? `data-command="${this._escape(command)}"` : ''}
       aria-label="${this._escape(label)}" aria-pressed="${on}" aria-busy="${busy}" data-pending="${busy}"
       ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
   }

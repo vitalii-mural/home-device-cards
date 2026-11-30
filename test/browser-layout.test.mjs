@@ -225,13 +225,36 @@ test('shared power buttons retain identical centered geometry and distinct state
           assert.ok(r.dx < .6 && r.dy < .6, JSON.stringify(r));
           assert.equal(r.state,state); assert.equal(r.disabled,state === 'unavailable');
           assert.equal(r.background,results[0].background); assert.equal(r.color,results[0].color);
-          assert.equal(r.border,state === 'unavailable' ? 'dashed' : 'solid');
+          assert.equal(r.border,'solid');
         }
         colors.push(results[0].background);
       }
       assert.equal(new Set(colors).size,3);
     }
   } finally { await page.close(); }
+});
+
+test('shared power sizes scale icons and preserve touch targets', async () => {
+  for (const hasTouch of [false, true]) {
+    const page = await openFixture(360, 1500, { hasTouch });
+    try {
+      for (const [size, diameter, iconSize] of [['sm', hasTouch ? 44 : 36, 18], ['md', 44, 20], ['lg', 52, 24]]) {
+        const result = await page.evaluate(size => {
+          const card = document.querySelector('home-boiler-card');
+          const holder = document.createElement('div');
+          holder.innerHTML = card._powerButton({ action: 'test', label: 'Test', size });
+          const button = holder.firstElementChild;
+          card.shadowRoot.querySelector('.home-power').replaceWith(button);
+          const b = button.getBoundingClientRect(), i = button.querySelector('svg').getBoundingClientRect();
+          return { width: b.width, height: b.height, icon: i.width, dx: b.x + b.width / 2 - i.x - i.width / 2, dy: b.y + b.height / 2 - i.y - i.height / 2 };
+        }, size);
+        assert.equal(result.width, diameter);
+        assert.equal(result.height, diameter);
+        assert.equal(result.icon, iconSize);
+        assert.ok(Math.abs(result.dx) < .6 && Math.abs(result.dy) < .6);
+      }
+    } finally { await page.close(); }
+  }
 });
 
 test("sensor cards reflect leak, door, vibration, battery and unavailable states", async () => {

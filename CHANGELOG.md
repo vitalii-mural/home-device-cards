@@ -1,3 +1,8 @@
+## 1.1.29
+
+- Soften shared power controls with a pale green active fill and a solid muted unavailable state.
+- Support small, medium and large controls with proportional icons and touch-friendly sizing.
+
 ## 1.1.28
 
 - Use one centered round power button across boiler, AC, socket, socket list and TV cards.

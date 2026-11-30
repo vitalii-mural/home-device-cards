@@ -296,11 +296,11 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
 
   _updateCardDynamic() {}
 
-  _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '' }) {
+  _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '', size = 'md' }) {
     const state = available ? (on ? 'on' : 'off') : 'unavailable';
     return `<button type="button" class="home-power ${this._escape(className)}" data-action="${this._escape(action)}"
       data-entity="${this._escape(entity || '')}" data-power-entity="${this._escape(entity || '')}" data-power-state="${state}"
-      ${command ? `data-command="${this._escape(command)}"` : ''}
+      ${size === 'sm' || size === 'lg' ? `data-power-size="${size}" ` : ''}${command ? `data-command="${this._escape(command)}"` : ''}
       aria-label="${this._escape(label)}" aria-pressed="${on}" aria-busy="${busy}" data-pending="${busy}"
       ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
   }

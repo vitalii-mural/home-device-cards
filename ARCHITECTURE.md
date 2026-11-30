@@ -12,6 +12,11 @@ than adding a card-specific skin. Availability and reported on/off state determi
 the three visual states; pending feedback is separate and does not imply offline.
 Device cards retain their own service commands and confirmation lifecycles.
 
+Pass `size: 'sm' | 'md' | 'lg'` to `_powerButton()` for 36/44/52 px circles
+and 18/20/24 px icons. The default is `md`; small controls expand to 44 px
+on coarse pointers. Shared `--power-size` and `--power-icon-size` CSS variables
+also allow contextual sizing without duplicating button styles.
+
 The public contract includes custom element names, configuration keys, visual
 editor values, service calls, sizing, rendered markup, and CSS cascade order.
 Preserve these when reorganizing source. A different framework is not required
