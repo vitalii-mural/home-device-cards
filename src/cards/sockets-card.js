@@ -13,14 +13,7 @@ const HOME_SOCKETS_STYLE = `
 .single-card .outlets-row[data-on=false] .outlets-power{color:var(--k-muted)}
 .single-card .outlets-metrics{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
 .single-card .outlets-metrics button:last-child{justify-content:flex-end}
-.single-card .outlets-toggle{display:grid;place-items:center;width:44px;min-width:44px;height:44px;border-radius:50%;border:0;background:var(--k-soft);color:var(--k-muted);padding:0;position:relative}
-.single-card .outlets-toggle[aria-pressed=true]{background:var(--k-accent-bg);color:var(--k-accent)}
-.single-card .outlets-toggle svg{width:21px;height:21px}
-.single-card .outlets-spinner{display:none;width:19px;height:19px;border:2px solid var(--k-line);border-top-color:currentColor;border-radius:50%;position:absolute;animation:home-pending-spin .75s linear infinite}
-.single-card .outlets-toggle[aria-busy=true] svg{visibility:hidden}
-.single-card .outlets-toggle[aria-busy=true] .outlets-spinner{display:block}
 .single-card .outlets-status{font-size:11px;color:var(--k-muted)}
-@media(prefers-reduced-motion:reduce){.single-card .outlets-spinner{animation:none}}
 @container device-card (max-width:365px){.single-card .outlets-row{gap:15px}.single-card .outlets-metrics{gap:5px}.single-card .outlets-reading{font-size:11px;gap:2px}.single-card .outlets-reading svg{width:11px;height:11px}.single-card .outlets-power{font-size:14px}}
 @container device-card (max-width:290px){.single-card .outlets-metrics{grid-template-columns:1fr 1fr}.single-card .outlets-metrics button:last-child{grid-column:1/-1;justify-content:flex-start}}
 `;
@@ -101,8 +94,7 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
             ${this._outletMetric(row, 'current_entity', 'Струм', 'activity', 'А', 2, 'current')}
             ${this._outletMetric(row, 'energy_daily_entity', 'Споживання сьогодні', 'calendar-days', 'кВт·год', 2, 'energy')}
           </div><span class="outlets-status" role="status" hidden></span></div>
-        <button type="button" class="outlets-toggle" data-action="outlet-toggle" data-entity="${this._escape(row.switch_entity || '')}">
-          ${this._lucideIcon('power')}<span class="outlets-spinner" aria-hidden="true"></span></button>
+        ${this._powerButton({ action: 'outlet-toggle', entity: row.switch_entity, label: name, className: 'outlets-toggle' })}
       </section>`;
     }).join('');
     return `<style>${HOME_SOCKETS_STYLE}</style><article class="sensor-list outlets-card"><div class="sensor-list-row sensor-list-heading"><div class="sensor-list-title"><span class="sensor-list-icon">${this._lucideIcon('plug')}</span><h2>${this._escape(this._config.title?.trim() || 'Розетки')}</h2></div></div>

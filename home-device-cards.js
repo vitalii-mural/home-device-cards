@@ -53,11 +53,6 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
 .single-card .socket-heading,.single-card .room-heading{flex:1;min-width:0}
 .single-card .socket-card h2,.single-card .room-sensor-card h2{font-size:14px;font-weight:500;line-height:1.4;margin:0}
 .single-card .socket-card .secondary,.single-card .room-sensor-card .secondary{display:flex;align-items:center;gap:5px;color:var(--k-muted);font-size:12px;line-height:1.4}
-.single-card .socket-power-button{width:44px;height:44px;display:grid;place-items:center;flex:0 0 44px;border-radius:50%;background:var(--k-soft);color:var(--k-accent);position:relative}
-.single-card .socket-power-button[aria-pressed=false]{background:transparent;color:var(--k-muted);box-shadow:inset 0 0 0 1px var(--k-line)}
-.single-card .socket-power-button[data-pending=true] svg{visibility:hidden}
-.single-card .socket-spinner{display:none;position:absolute;width:19px;height:19px;border:2px solid var(--k-line);border-top-color:currentColor;border-radius:50%;animation:home-pending-spin .75s linear infinite}
-.single-card .socket-power-button[data-pending=true] .socket-spinner{display:block}
 .single-card .socket-energy{display:grid;width:100%;grid-template-columns:1fr 1fr;align-items:end;gap:22px;margin-top:22px;padding:0;background:transparent;text-align:left;color:inherit}
 .single-card .socket-energy-copy{display:flex;min-width:0;flex-direction:column}
 .single-card .socket-energy-value{display:block;margin-top:6px;font-size:38px;font-weight:400;line-height:1.2;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -95,7 +90,6 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
 .single-card .socket-card .socket-missing,.single-card .room-sensor-card .room-missing,.single-card .river-card .river-missing{font-size:16px!important;color:var(--k-muted);font-weight:400!important;letter-spacing:0!important}
 .single-card .socket-missing small,.single-card .room-missing small,.single-card .river-missing small{display:none}
 .single-card .room-reading .metric-value{min-height:43px;display:flex;align-items:baseline}
-@media(prefers-reduced-motion:reduce){.single-card .socket-spinner{animation:none}}
 
 .single-card [data-live-panel="boiler"] .adjust .round{width:40px;height:40px;min-width:40px;min-height:40px;flex:0 0 40px;padding:0;aspect-ratio:1;border-radius:50%}
 .single-card [data-live-panel="air"] .air-more{border-top:1px solid var(--k-line);margin-top:12px;padding-top:7px}
@@ -374,6 +368,22 @@ const HOME_TV_CARD_STYLE = `
 .single-card [data-live-panel="tv"] button[data-pending="true"] .tv-pending{display:block}
 @media(prefers-reduced-motion:reduce){.single-card [data-live-panel="tv"] button[data-pending="true"] .tv-pending{animation:none}}
 @container device-card (max-width:380px){.single-card [data-live-panel="tv"]{padding:16px}.single-card [data-live-panel="tv"] .tv-main{grid-template-columns:44px 140px 44px;gap:2px}}
+`;
+
+// One power-control skin for every standalone device card. Card-specific rules
+// must not change its geometry, icon placement, or state colors.
+const HOME_POWER_BUTTON_STYLE = `
+:host{--power-on:#42684e;--power-on-ink:#fff;--power-border:#8b9790;--power-unavailable-bg:#f0f1ef;--power-unavailable-border:#cbd0ca;--power-unavailable-ink:#a1a9a3}
+:host([dark]){--power-on:#a5cfaf;--power-on-ink:#172b1d;--power-border:#829088;--power-unavailable-bg:#2d3230;--power-unavailable-border:#535d57;--power-unavailable-ink:#69776e}
+.single-card button.home-power.home-power{box-sizing:border-box;appearance:none;display:grid;place-items:center;position:relative;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin:0;border:1.5px solid var(--power-border);border-radius:50%;background:var(--k-card);color:var(--k-muted);line-height:0;box-shadow:none;opacity:1;touch-action:manipulation}
+.single-card button.home-power.home-power[data-power-state=on]{background:var(--power-on);border-color:var(--power-on);color:var(--power-on-ink)}
+.single-card button.home-power.home-power[data-power-state=unavailable]{background:var(--power-unavailable-bg);border:1.5px dashed var(--power-unavailable-border);color:var(--power-unavailable-ink);cursor:not-allowed}
+.single-card button.home-power.home-power>svg{display:block;grid-area:1/1;width:20px;height:20px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.single-card button.home-power.home-power .home-power-spinner{display:none;position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:home-pending-spin .75s linear infinite}
+.single-card button.home-power.home-power[data-power-busy=true]>svg{visibility:hidden}
+.single-card button.home-power.home-power[data-power-busy=true] .home-power-spinner{display:block}
+.single-card button.home-power.home-power:focus-visible{outline:2px solid var(--k-accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.single-card button.home-power.home-power .home-power-spinner{animation:none}}
 `;
 
 // Swing icons from https://github.com/lageorgem/ha-material-thermostat-card
@@ -952,6 +962,7 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
     this._setHidden('[data-live="error"]', !this._error);
     const result = this._updateCardDynamic({ all, has, serviceEntity });
     if (result?.temperatureFeedback) this._updateTemperatureFeedback();
+    this._updatePowerButtons();
     for (const [key, card] of this._graphCards) {
       if (
         card.isConnected &&
@@ -962,6 +973,28 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
   }
 
   _updateCardDynamic() {}
+
+  _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '' }) {
+    const state = available ? (on ? 'on' : 'off') : 'unavailable';
+    return `<button type="button" class="home-power ${this._escape(className)}" data-action="${this._escape(action)}"
+      data-entity="${this._escape(entity || '')}" data-power-entity="${this._escape(entity || '')}" data-power-state="${state}"
+      ${command ? `data-command="${this._escape(command)}"` : ''}
+      aria-label="${this._escape(label)}" aria-pressed="${on}" aria-busy="${busy}" data-pending="${busy}"
+      ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
+  }
+
+  _updatePowerButtons() {
+    for (const button of this.shadowRoot.querySelectorAll('.home-power')) {
+      const available = this._available(button.dataset.powerEntity);
+      const on = button.getAttribute('aria-pressed') === 'true';
+      const servicePower = ['boiler-power', 'air-power'].includes(button.dataset.action);
+      const busy = available && (servicePower ? this._busy(button.dataset.powerEntity) : button.getAttribute('aria-busy') === 'true');
+      if (servicePower) button.setAttribute('aria-busy', String(!!busy));
+      button.dataset.powerState = available ? (on ? 'on' : 'off') : 'unavailable';
+      button.dataset.powerBusy = String(!!busy);
+      button.title = !available ? 'Недоступно' : busy ? 'Очікує підтвердження' : on ? 'Увімкнено · вимкнути' : 'Вимкнено · увімкнути';
+    }
+  }
   _click(event) {
     const button = event.target.closest("button[data-action]");
     if (
@@ -1043,7 +1076,7 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
     const content = this._content();
     this.shadowRoot.innerHTML = `<style>${HOME_DEVICE_CARD_STYLE}${HOME_DEVICE_CONTAINER_STYLE}.pending-hint{min-height:17px;visibility:hidden}.pending-hint[data-pending="true"]{visibility:visible}.live-error{position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.18)}.single-card{width:100%}.single-card .desktop-board{display:block}[hidden]{display:none!important}</style><ha-card><div class="single-card"><div class="error live-error" role="alert" data-live="error" ${this._error ? "" : "hidden"}>${this._escape(this._error)}</div>${content}</div></ha-card>`;
     const feedbackStyle = document.createElement("style");
-    feedbackStyle.textContent = HOME_DEVICE_FEEDBACK_STYLE;
+    feedbackStyle.textContent = HOME_DEVICE_FEEDBACK_STYLE + HOME_POWER_BUTTON_STYLE;
     this.shadowRoot.append(feedbackStyle);
     for (const hint of this.shadowRoot.querySelectorAll(".pending-hint"))
       hint.remove();
@@ -1454,7 +1487,7 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
               ? "Підтримання температури"
               : "Увімкнено";
 
-    return `<article class="panel" aria-label="Бойлер" data-live-panel="boiler"><div class="panel-top"><div class="heading"><span class="device-icon warm">${this._lucideIcon("heater")}</span><div><h2>Гаряча вода</h2><span class="secondary ${heating ? "heating" : ""}" data-live="boiler-status">${status}</span></div></div><button class="icon-button ${on ? "active-warm" : ""}" data-action="boiler-power" aria-label="${on ? "Вимкнути" : "Увімкнути"} бойлер" aria-pressed="${on}" ${this._disabled(!available, c.boiler_entity)}>${this._lucideIcon("power")}</button></div>
+    return `<article class="panel" aria-label="Бойлер" data-live-panel="boiler"><div class="panel-top"><div class="heading"><span class="device-icon warm">${this._lucideIcon("heater")}</span><div><h2>Гаряча вода</h2><span class="secondary ${heating ? "heating" : ""}" data-live="boiler-status">${status}</span></div></div>${this._powerButton({ action: "boiler-power", entity: c.boiler_entity, label: `${on ? "Вимкнути" : "Увімкнути"} бойлер`, on, available, busy: this._busy(c.boiler_entity), className: "icon-button" })}</div>
     <div class="water-large"><span class="secondary boiler-current-label">Температура води</span><span class="current"><span data-live="boiler-current">${available ? this._format(current) : "—"}</span><small class="degree" data-live="boiler-current-unit">°C</small></span><div class="setpoint"><span class="secondary">Нагріти до</span><div class="adjust"><button class="round" data-action="boiler-minus" aria-label="Зменшити температуру бойлера" ${this._disabled(!available || target === null || target <= min, c.boiler_entity)}>${this._lucideIcon("minus")}</button><span class="target"><span data-live="boiler-target">${this._format(target)}</span><small data-live="boiler-target-unit">°C</small></span><button class="round" data-action="boiler-plus" aria-label="Збільшити температуру бойлера" ${this._disabled(!available || target === null || target >= (this._number(a.max_temp) ?? 80), c.boiler_entity)}>${this._lucideIcon("plus")}</button></div><span class="secondary pending-hint" data-live="boiler-pending" data-pending="${!!pendingTarget}" aria-hidden="${!pendingTarget}" role="status">Очікує підтвердження</span></div></div>
     <div class="progress ${heating ? "" : "waiting"}" data-live="boiler-progress" role="progressbar" aria-label="Температура води до заданої" aria-valuenow="${Math.round(progress)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>
     <div class="time" data-live="boiler-time" ${heating && time ? "" : "hidden"}>${this._icon("clock-outline")}<span>До нагрівання · ${time}</span></div>${this._boilerFeatures()}</article>`;
@@ -1716,7 +1749,7 @@ class HomeAirCard extends HomeDeviceStandaloneCard {
     const busy = this._busy(id),
       pending = this._pendingTargets.has(id);
 
-    return `<article class="panel" aria-label="Кондиціонер" data-live-panel="air"><div class="panel-top"><div class="heading"><span class="device-icon cool">${this._lucideIcon("air-vent")}</span><div><h2>Кондиціонер</h2><span class="secondary"><span data-live="air-status">${status}</span></span></div></div><button class="icon-button ${on ? "active-cool" : ""}" data-action="air-power" aria-label="${on ? "Вимкнути" : "Увімкнути"} кондиціонер" aria-pressed="${on}" ${this._disabled(!available, id)}>${this._lucideIcon("power")}</button></div>
+    return `<article class="panel" aria-label="Кондиціонер" data-live-panel="air"><div class="panel-top"><div class="heading"><span class="device-icon cool">${this._lucideIcon("air-vent")}</span><div><h2>Кондиціонер</h2><span class="secondary"><span data-live="air-status">${status}</span></span></div></div>${this._powerButton({ action: "air-power", entity: id, label: `${on ? "Вимкнути" : "Увімкнути"} кондиціонер`, on, available, busy: this._busy(id), className: "icon-button" })}</div>
     <div class="air-temperature"><button class="round" data-action="air-minus" aria-label="Зменшити температуру кондиціонера" ${this._disabled(!available || target === null || target <= minimum, id)}>${this._lucideIcon("minus")}</button><div><span class="air-value" data-live="air-target">${available ? this._format(target) : "—"}</span><span class="air-degree">°C</span><span class="secondary" data-live="air-room-caption">У кімнаті ${available ? this._format(room) : "—"} °C</span><span class="secondary pending-hint" data-live="air-pending" data-pending="${pending}" aria-hidden="${!pending}" role="status">Очікує підтвердження</span></div><button class="round" data-action="air-plus" aria-label="Збільшити температуру кондиціонера" ${this._disabled(!available || target === null || target >= maximum, id)}>${this._lucideIcon("plus")}</button></div>
     <div class="modes" role="group" aria-label="Режим кондиціонера">${this._airModeButtons(modes, state?.state, available, busy)}</div><div class="air-fan"><div class="air-fan-heading"><span>Швидкість вентилятора</span><span class="air-fan-speed" data-live="air-fan-speed">${this._escape(this._fanLabel(a.fan_mode) || "—")}</span></div><div class="air-fan-speeds" data-air-fan-speeds role="group" aria-label="Швидкість вентилятора кондиціонера">${this._airFanButtons(a.fan_modes, a.fan_mode, available, busy)}</div></div>${controls}</article>`;
   }
@@ -3177,19 +3210,9 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
           : available
             ? "Вимкнено"
             : "Недоступна") +
-      '</span></div><button class="socket-power-button" data-action="socket-toggle" data-pending="' +
-      pending +
-      '" aria-label="' +
-      (on ? "Вимкнути" : "Увімкнути") +
-      ' розетку" aria-pressed="' +
-      on +
-      '" aria-busy="' +
-      pending +
-      '" ' +
-      this._disabled(!available || pending, c.switch_entity) +
-      '><span class="socket-spinner" aria-hidden="true"></span>' +
-      icon("power") +
-      "</button></header>" +
+      '</span></div>' +
+      this._powerButton({ action: "socket-toggle", entity: c.switch_entity, label: (on ? "Вимкнути" : "Увімкнути") + " розетку", on, available, busy: pending || this._busy(c.switch_entity), className: "socket-power-button" }) +
+      "</header>" +
       '<button class="socket-energy" type="button" data-action="more" data-socket-metric="energy" data-entity="' +
       this._escape(c.energy_daily_entity || "") +
       '" aria-label="Відкрити енергію сьогодні" ' +
@@ -3350,14 +3373,7 @@ const HOME_SOCKETS_STYLE = `
 .single-card .outlets-row[data-on=false] .outlets-power{color:var(--k-muted)}
 .single-card .outlets-metrics{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
 .single-card .outlets-metrics button:last-child{justify-content:flex-end}
-.single-card .outlets-toggle{display:grid;place-items:center;width:44px;min-width:44px;height:44px;border-radius:50%;border:0;background:var(--k-soft);color:var(--k-muted);padding:0;position:relative}
-.single-card .outlets-toggle[aria-pressed=true]{background:var(--k-accent-bg);color:var(--k-accent)}
-.single-card .outlets-toggle svg{width:21px;height:21px}
-.single-card .outlets-spinner{display:none;width:19px;height:19px;border:2px solid var(--k-line);border-top-color:currentColor;border-radius:50%;position:absolute;animation:home-pending-spin .75s linear infinite}
-.single-card .outlets-toggle[aria-busy=true] svg{visibility:hidden}
-.single-card .outlets-toggle[aria-busy=true] .outlets-spinner{display:block}
 .single-card .outlets-status{font-size:11px;color:var(--k-muted)}
-@media(prefers-reduced-motion:reduce){.single-card .outlets-spinner{animation:none}}
 @container device-card (max-width:365px){.single-card .outlets-row{gap:15px}.single-card .outlets-metrics{gap:5px}.single-card .outlets-reading{font-size:11px;gap:2px}.single-card .outlets-reading svg{width:11px;height:11px}.single-card .outlets-power{font-size:14px}}
 @container device-card (max-width:290px){.single-card .outlets-metrics{grid-template-columns:1fr 1fr}.single-card .outlets-metrics button:last-child{grid-column:1/-1;justify-content:flex-start}}
 `;
@@ -3438,8 +3454,7 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
             ${this._outletMetric(row, 'current_entity', 'Струм', 'activity', 'А', 2, 'current')}
             ${this._outletMetric(row, 'energy_daily_entity', 'Споживання сьогодні', 'calendar-days', 'кВт·год', 2, 'energy')}
           </div><span class="outlets-status" role="status" hidden></span></div>
-        <button type="button" class="outlets-toggle" data-action="outlet-toggle" data-entity="${this._escape(row.switch_entity || '')}">
-          ${this._lucideIcon('power')}<span class="outlets-spinner" aria-hidden="true"></span></button>
+        ${this._powerButton({ action: 'outlet-toggle', entity: row.switch_entity, label: name, className: 'outlets-toggle' })}
       </section>`;
     }).join('');
     return `<style>${HOME_SOCKETS_STYLE}</style><article class="sensor-list outlets-card"><div class="sensor-list-row sensor-list-heading"><div class="sensor-list-title"><span class="sensor-list-icon">${this._lucideIcon('plug')}</span><h2>${this._escape(this._config.title?.trim() || 'Розетки')}</h2></div></div>
@@ -4627,7 +4642,7 @@ class HomeTvCard extends HomeDeviceStandaloneCard {
         <header class="tv-header">
           <span class="tv-symbol">${this._lucideIcon("tv")}</span>
           <div class="tv-heading"><h2 data-live="tv-name">${this._escape(this._displayName("remote_entity", this._config.title, "Телевізор"))}</h2><span class="tv-status" data-live="tv-status" title="${this._escape(status)}">${status}</span></div>
-          ${command("POWER", "Живлення", "power", `class="tv-power" aria-pressed="${isOn}"`)}
+          ${this._powerButton({ action: "tv-send", command: "POWER", entity: this._config.remote_entity, label: "Живлення", on: isOn, available, className: "tv-power" })}
         </header>
         <div class="tv-main">
           ${command("ASSIST", "Відкрити асистента", "mic", 'class="tv-assist"')}

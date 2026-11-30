@@ -284,6 +284,7 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
     this._setHidden('[data-live="error"]', !this._error);
     const result = this._updateCardDynamic({ all, has, serviceEntity });
     if (result?.temperatureFeedback) this._updateTemperatureFeedback();
+    this._updatePowerButtons();
     for (const [key, card] of this._graphCards) {
       if (
         card.isConnected &&
@@ -294,6 +295,28 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
   }
 
   _updateCardDynamic() {}
+
+  _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '' }) {
+    const state = available ? (on ? 'on' : 'off') : 'unavailable';
+    return `<button type="button" class="home-power ${this._escape(className)}" data-action="${this._escape(action)}"
+      data-entity="${this._escape(entity || '')}" data-power-entity="${this._escape(entity || '')}" data-power-state="${state}"
+      ${command ? `data-command="${this._escape(command)}"` : ''}
+      aria-label="${this._escape(label)}" aria-pressed="${on}" aria-busy="${busy}" data-pending="${busy}"
+      ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
+  }
+
+  _updatePowerButtons() {
+    for (const button of this.shadowRoot.querySelectorAll('.home-power')) {
+      const available = this._available(button.dataset.powerEntity);
+      const on = button.getAttribute('aria-pressed') === 'true';
+      const servicePower = ['boiler-power', 'air-power'].includes(button.dataset.action);
+      const busy = available && (servicePower ? this._busy(button.dataset.powerEntity) : button.getAttribute('aria-busy') === 'true');
+      if (servicePower) button.setAttribute('aria-busy', String(!!busy));
+      button.dataset.powerState = available ? (on ? 'on' : 'off') : 'unavailable';
+      button.dataset.powerBusy = String(!!busy);
+      button.title = !available ? 'Недоступно' : busy ? 'Очікує підтвердження' : on ? 'Увімкнено · вимкнути' : 'Вимкнено · увімкнути';
+    }
+  }
   _click(event) {
     const button = event.target.closest("button[data-action]");
     if (
@@ -375,7 +398,7 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
     const content = this._content();
     this.shadowRoot.innerHTML = `<style>${HOME_DEVICE_CARD_STYLE}${HOME_DEVICE_CONTAINER_STYLE}.pending-hint{min-height:17px;visibility:hidden}.pending-hint[data-pending="true"]{visibility:visible}.live-error{position:fixed;z-index:20;left:50%;bottom:18px;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));box-shadow:0 8px 24px rgba(0,0,0,.18)}.single-card{width:100%}.single-card .desktop-board{display:block}[hidden]{display:none!important}</style><ha-card><div class="single-card"><div class="error live-error" role="alert" data-live="error" ${this._error ? "" : "hidden"}>${this._escape(this._error)}</div>${content}</div></ha-card>`;
     const feedbackStyle = document.createElement("style");
-    feedbackStyle.textContent = HOME_DEVICE_FEEDBACK_STYLE;
+    feedbackStyle.textContent = HOME_DEVICE_FEEDBACK_STYLE + HOME_POWER_BUTTON_STYLE;
     this.shadowRoot.append(feedbackStyle);
     for (const hint of this.shadowRoot.querySelectorAll(".pending-hint"))
       hint.remove();

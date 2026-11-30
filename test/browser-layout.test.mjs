@@ -190,6 +190,50 @@ test('socket list fits compact touch cards and keeps circular controls in both t
   } finally { await page.close(); }
 });
 
+test('shared power buttons retain identical centered geometry and distinct states across cards and themes', async () => {
+  const page = await openFixture(390);
+  try {
+    await mountSockets(page);
+    await page.evaluate(() => {
+      const tv = document.createElement('home-tv-card');
+      tv.setConfig({ remote_entity: 'remote.test_tv' });
+      document.querySelector('main').append(tv);
+      tv.hass = { ...window.fixture.hass, states: { 'remote.test_tv': { state: 'on', attributes: {} } } };
+    });
+    for (const darkMode of [false, true]) {
+      const colors = [];
+      for (const state of ['on', 'off', 'unavailable']) {
+        const results = await page.evaluate(({state, darkMode}) => {
+          const cards = [...document.querySelectorAll('home-boiler-card,home-air-card,home-socket-card,home-sockets-card,home-tv-card')];
+          return cards.flatMap(card => {
+            const buttons = [...card.shadowRoot.querySelectorAll('.home-power')];
+            const hass = { ...card._hass, states: { ...card._hass.states }, themes: { darkMode } };
+            for (const button of buttons) {
+              const id = button.dataset.powerEntity;
+              hass.states[id] = { ...hass.states[id], state: state === 'on' && id.startsWith('climate.') ? 'cool' : state, attributes: hass.states[id]?.attributes || {} };
+            }
+            card.hass = hass;
+            return [...card.shadowRoot.querySelectorAll('.home-power')].map(button => {
+              const b = button.getBoundingClientRect(), icon = button.querySelector('svg').getBoundingClientRect(), css = getComputedStyle(button);
+              return { width:b.width, height:b.height, dx:Math.abs(b.x+b.width/2-icon.x-icon.width/2), dy:Math.abs(b.y+b.height/2-icon.y-icon.height/2), iconWidth:icon.width, state:button.dataset.powerState, disabled:button.disabled, background:css.backgroundColor, color:css.color, border:css.borderStyle };
+            });
+          });
+        }, {state, darkMode});
+        assert.ok(results.length >= 6);
+        for (const r of results) {
+          assert.equal(r.width,44); assert.equal(r.height,44); assert.equal(r.iconWidth,20);
+          assert.ok(r.dx < .6 && r.dy < .6, JSON.stringify(r));
+          assert.equal(r.state,state); assert.equal(r.disabled,state === 'unavailable');
+          assert.equal(r.background,results[0].background); assert.equal(r.color,results[0].color);
+          assert.equal(r.border,state === 'unavailable' ? 'dashed' : 'solid');
+        }
+        colors.push(results[0].background);
+      }
+      assert.equal(new Set(colors).size,3);
+    }
+  } finally { await page.close(); }
+});
+
 test("sensor cards reflect leak, door, vibration, battery and unavailable states", async () => {
   const page = await openFixture(360);
   try {

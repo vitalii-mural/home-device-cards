@@ -1,3 +1,8 @@
+## 1.1.28
+
+- Use one centered round power button across boiler, AC, socket, socket list and TV cards.
+- Clearly distinguish on, off and unavailable states in both themes, with separate pending feedback.
+
 ## 1.1.27
 
 - Match the compact sockets card to the shared sensor list style and reduce spacing between names and readings.

@@ -143,6 +143,7 @@ test("light card sends relay commands and follows the reported state", async () 
   const calls = [];
   const attributes = new Map();
   const button = { setAttribute: (name, value) => attributes.set(name, value) };
+  card.shadowRoot.querySelectorAll = () => [];
   const status = {};
   card.shadowRoot.querySelector = (selector) => ({
     ".light-toggle": button,
@@ -762,13 +763,13 @@ test("standalone card markup and sizing match pre-refactor characterization", as
   const contracts = [
     [
       "home-boiler-card",
-      "2c1a5554af9d78cfe4b9e249b8772fe71f2ca75e8ead43ee106b120c884e5dca",
+      "289227f11dabcc8efa3e010ba1e751ee09be2068ec5319c8fd13f15bdd7b26ed",
       5,
       { columns: 6, rows: 5, min_columns: 3, min_rows: 2 },
     ],
     [
       "home-air-card",
-      "d4b5d9a30816972f074103c73c9373af8366b72c0f4e9c4c96b9ad2647c67019",
+      "165304eb8c6377e79478c9cdba855348ce085913fcc00da0599165179fd6d143",
       8,
       { columns: 6, rows: 8, min_columns: 3, min_rows: 2 },
     ],
@@ -780,7 +781,7 @@ test("standalone card markup and sizing match pre-refactor characterization", as
     ],
     [
       "home-socket-card",
-      "03a27331f4619a916d16506c24104844a382a79956325f714d09a103391533e0",
+      "9cde185dbe70fae5e604bc6454572a8baeaa9242319d07ffcc7d96a08e36ef23",
       4,
       { columns: 6, rows: 4, min_columns: 3, min_rows: 2 },
     ],
@@ -826,10 +827,10 @@ test("standalone card markup and sizing match pre-refactor characterization", as
 test("configured live-card markup matches pre-refactor characterization", async () => {
   const { registry } = await loadCards();
   const contracts = [
-    ["home-boiler-card", "2382d7793a7e0793725711ae31e086d9508dfd6fe49c4b7125c34dd7f93e380a"],
-    ["home-air-card", "2fddd0611caac77f3aee08432b90daa4d25c58104de9b01f9041be3351a82315"],
+    ["home-boiler-card", "2090f4390b9384c88965e895c27537f54abb7e0263223ea5b1626d3a01777298"],
+    ["home-air-card", "6728d78d46273ba2924dbfb227a10ab63911da4e5845f24400f20c6d30d4cd40"],
     ["home-room-card", "26cf1a038b7fcf7a8f53377ced22c86bcbebd4be5c72ed1e04db85ad173550f3"],
-    ["home-socket-card", "1341683b9d882828aed918dc3d6fb2983ec9cce7e4bd933d0945c41583b76d82"],
+    ["home-socket-card", "76c865a15f02e1f7b687c908769df0cda8f943df150042e0e9199876d186a9e5"],
     ["home-river-card", "e5643629beb69ba09093c07d76a6821b5c2c938545b5a4811e11eab69fd97a6c"],
     ["home-battery-card", "016c8b1138c5bbe6af21cc90b26987fea518694ccb6eb8c2ae1acfe0fd7b5d9c"],
   ];

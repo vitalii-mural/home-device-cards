@@ -5,6 +5,13 @@ They consume configured entities and call existing HA services.
 
 ## Compatibility boundary
 
+Standalone round power controls use `_powerButton()` and `_updatePowerButtons()`
+in `src/device-cards/base.js`, with `HOME_POWER_BUTTON_STYLE` in
+`src/device-cards/styles.js`. Reuse this template for new power controls rather
+than adding a card-specific skin. Availability and reported on/off state determine
+the three visual states; pending feedback is separate and does not imply offline.
+Device cards retain their own service commands and confirmation lifecycles.
+
 The public contract includes custom element names, configuration keys, visual
 editor values, service calls, sizing, rendered markup, and CSS cascade order.
 Preserve these when reorganizing source. A different framework is not required

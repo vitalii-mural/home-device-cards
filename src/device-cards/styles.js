@@ -52,11 +52,6 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
 .single-card .socket-heading,.single-card .room-heading{flex:1;min-width:0}
 .single-card .socket-card h2,.single-card .room-sensor-card h2{font-size:14px;font-weight:500;line-height:1.4;margin:0}
 .single-card .socket-card .secondary,.single-card .room-sensor-card .secondary{display:flex;align-items:center;gap:5px;color:var(--k-muted);font-size:12px;line-height:1.4}
-.single-card .socket-power-button{width:44px;height:44px;display:grid;place-items:center;flex:0 0 44px;border-radius:50%;background:var(--k-soft);color:var(--k-accent);position:relative}
-.single-card .socket-power-button[aria-pressed=false]{background:transparent;color:var(--k-muted);box-shadow:inset 0 0 0 1px var(--k-line)}
-.single-card .socket-power-button[data-pending=true] svg{visibility:hidden}
-.single-card .socket-spinner{display:none;position:absolute;width:19px;height:19px;border:2px solid var(--k-line);border-top-color:currentColor;border-radius:50%;animation:home-pending-spin .75s linear infinite}
-.single-card .socket-power-button[data-pending=true] .socket-spinner{display:block}
 .single-card .socket-energy{display:grid;width:100%;grid-template-columns:1fr 1fr;align-items:end;gap:22px;margin-top:22px;padding:0;background:transparent;text-align:left;color:inherit}
 .single-card .socket-energy-copy{display:flex;min-width:0;flex-direction:column}
 .single-card .socket-energy-value{display:block;margin-top:6px;font-size:38px;font-weight:400;line-height:1.2;letter-spacing:-1px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -94,7 +89,6 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
 .single-card .socket-card .socket-missing,.single-card .room-sensor-card .room-missing,.single-card .river-card .river-missing{font-size:16px!important;color:var(--k-muted);font-weight:400!important;letter-spacing:0!important}
 .single-card .socket-missing small,.single-card .room-missing small,.single-card .river-missing small{display:none}
 .single-card .room-reading .metric-value{min-height:43px;display:flex;align-items:baseline}
-@media(prefers-reduced-motion:reduce){.single-card .socket-spinner{animation:none}}
 
 .single-card [data-live-panel="boiler"] .adjust .round{width:40px;height:40px;min-width:40px;min-height:40px;flex:0 0 40px;padding:0;aspect-ratio:1;border-radius:50%}
 .single-card [data-live-panel="air"] .air-more{border-top:1px solid var(--k-line);margin-top:12px;padding-top:7px}
@@ -373,5 +367,21 @@ const HOME_TV_CARD_STYLE = `
 .single-card [data-live-panel="tv"] button[data-pending="true"] .tv-pending{display:block}
 @media(prefers-reduced-motion:reduce){.single-card [data-live-panel="tv"] button[data-pending="true"] .tv-pending{animation:none}}
 @container device-card (max-width:380px){.single-card [data-live-panel="tv"]{padding:16px}.single-card [data-live-panel="tv"] .tv-main{grid-template-columns:44px 140px 44px;gap:2px}}
+`;
+
+// One power-control skin for every standalone device card. Card-specific rules
+// must not change its geometry, icon placement, or state colors.
+const HOME_POWER_BUTTON_STYLE = `
+:host{--power-on:#42684e;--power-on-ink:#fff;--power-border:#8b9790;--power-unavailable-bg:#f0f1ef;--power-unavailable-border:#cbd0ca;--power-unavailable-ink:#a1a9a3}
+:host([dark]){--power-on:#a5cfaf;--power-on-ink:#172b1d;--power-border:#829088;--power-unavailable-bg:#2d3230;--power-unavailable-border:#535d57;--power-unavailable-ink:#69776e}
+.single-card button.home-power.home-power{box-sizing:border-box;appearance:none;display:grid;place-items:center;position:relative;flex:0 0 44px;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin:0;border:1.5px solid var(--power-border);border-radius:50%;background:var(--k-card);color:var(--k-muted);line-height:0;box-shadow:none;opacity:1;touch-action:manipulation}
+.single-card button.home-power.home-power[data-power-state=on]{background:var(--power-on);border-color:var(--power-on);color:var(--power-on-ink)}
+.single-card button.home-power.home-power[data-power-state=unavailable]{background:var(--power-unavailable-bg);border:1.5px dashed var(--power-unavailable-border);color:var(--power-unavailable-ink);cursor:not-allowed}
+.single-card button.home-power.home-power>svg{display:block;grid-area:1/1;width:20px;height:20px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.single-card button.home-power.home-power .home-power-spinner{display:none;position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:home-pending-spin .75s linear infinite}
+.single-card button.home-power.home-power[data-power-busy=true]>svg{visibility:hidden}
+.single-card button.home-power.home-power[data-power-busy=true] .home-power-spinner{display:block}
+.single-card button.home-power.home-power:focus-visible{outline:2px solid var(--k-accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.single-card button.home-power.home-power .home-power-spinner{animation:none}}
 `;
 

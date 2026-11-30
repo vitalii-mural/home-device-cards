@@ -223,19 +223,9 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
           : available
             ? "Вимкнено"
             : "Недоступна") +
-      '</span></div><button class="socket-power-button" data-action="socket-toggle" data-pending="' +
-      pending +
-      '" aria-label="' +
-      (on ? "Вимкнути" : "Увімкнути") +
-      ' розетку" aria-pressed="' +
-      on +
-      '" aria-busy="' +
-      pending +
-      '" ' +
-      this._disabled(!available || pending, c.switch_entity) +
-      '><span class="socket-spinner" aria-hidden="true"></span>' +
-      icon("power") +
-      "</button></header>" +
+      '</span></div>' +
+      this._powerButton({ action: "socket-toggle", entity: c.switch_entity, label: (on ? "Вимкнути" : "Увімкнути") + " розетку", on, available, busy: pending || this._busy(c.switch_entity), className: "socket-power-button" }) +
+      "</header>" +
       '<button class="socket-energy" type="button" data-action="more" data-socket-metric="energy" data-entity="' +
       this._escape(c.energy_daily_entity || "") +
       '" aria-label="Відкрити енергію сьогодні" ' +

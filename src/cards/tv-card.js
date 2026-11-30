@@ -37,7 +37,7 @@ class HomeTvCard extends HomeDeviceStandaloneCard {
         <header class="tv-header">
           <span class="tv-symbol">${this._lucideIcon("tv")}</span>
           <div class="tv-heading"><h2 data-live="tv-name">${this._escape(this._displayName("remote_entity", this._config.title, "Телевізор"))}</h2><span class="tv-status" data-live="tv-status" title="${this._escape(status)}">${status}</span></div>
-          ${command("POWER", "Живлення", "power", `class="tv-power" aria-pressed="${isOn}"`)}
+          ${this._powerButton({ action: "tv-send", command: "POWER", entity: this._config.remote_entity, label: "Живлення", on: isOn, available, className: "tv-power" })}
         </header>
         <div class="tv-main">
           ${command("ASSIST", "Відкрити асистента", "mic", 'class="tv-assist"')}
