@@ -49,6 +49,7 @@ the browser, for example `/local/home-device-cards.js?v=2`.
 - `custom:home-outage-card`
 - `custom:home-weather-card`
 - `custom:home-motion-card`
+- `custom:home-alarm-card`
 - `custom:home-tv-card`
 - `custom:home-leak-card`
 - `custom:home-door-card`
@@ -113,6 +114,14 @@ should contain an ISO timestamp with a time zone. Occupancy/presence sensors use
 presence labels. Optional `illuminance_entity` displays illuminance in lux when
 the sensor provides a nonnegative reading in `lx` or `lux`; unavailable values
 are hidden and zero remains visible. No device actions are called.
+
+The alarm card uses the selected `alarm_control_panel` entity, such as Alarmo.
+It shows Away and Night when the panel supports them. When the panel requires
+a PIN to disarm, tap **Зняти** to open the keypad. The card submits the PIN
+after the fourth digit and waits for the panel to confirm its state.
+Set a four-digit numeric PIN and require a code for disarming in Alarmo.
+Select the panel in the card's visual editor. The PIN is entered at the keypad,
+never in the dashboard configuration.
 
 The weather card uses a `weather` entity, including UkrHMC (`ukr_hmc`).
 Choose the **weather location** (map point) entity for hourly and daily forecasts.

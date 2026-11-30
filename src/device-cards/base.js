@@ -30,6 +30,7 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
       outage: "outage_entity",
       weather: "weather_entity",
       motion: "motion_entity",
+      alarm: "alarm_entity",
     }[kind];
     const fieldSchema = ([name, , type]) => ({
       name,
@@ -40,7 +41,8 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
         (kind === "tv" && name === "remote_entity") ||
         (kind === "outage" && name === "outage_entity") ||
         (kind === "weather" && name === "weather_entity") ||
-        (kind === "motion" && name === "motion_entity"),
+        (kind === "motion" && name === "motion_entity") ||
+        (kind === "alarm" && name === "alarm_entity"),
       default: HOME_DEVICE_CARD_DEFAULTS[kind][name],
       selector:
         type === "text"

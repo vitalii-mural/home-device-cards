@@ -18,6 +18,7 @@ export const SOURCE_FILES = Object.freeze({
     'src/cards/air-card.js',
     'src/cards/sensor-cards.js',
     'src/cards/motion-card.js',
+    'src/cards/alarm-card.js',
     'src/cards/leak-list-card.js',
     'src/cards/rooms-card.js',
     'src/cards/room-card.js',

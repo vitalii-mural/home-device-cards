@@ -61,6 +61,74 @@ function intersects(left, right) {
   );
 }
 
+test('alarm keypad opens on demand and only confirms disarming after a state update', async () => {
+  const page = await openFixture(360);
+  try {
+    await page.evaluate(() => {
+      const entity = 'alarm_control_panel.example';
+      const card = document.createElement('home-alarm-card');
+      card.setConfig({ alarm_entity: entity });
+      const calls = [];
+      const hass = {
+        ...window.fixture.hass,
+        callService: async (...args) => { calls.push(args); },
+      };
+      window.alarmFixture = {
+        calls,
+        setState(state, darkMode = false) {
+          card.hass = { ...hass, themes: { darkMode }, states: {
+            [entity]: { state, attributes: {
+              code_format: state === 'disarmed' ? null : 'number',
+              code_arm_required: false,
+              supported_features: 6,
+            } },
+          } };
+        },
+      };
+      document.querySelector('main').append(card);
+      window.alarmFixture.setState('armed_away');
+    });
+    const alarm = page.locator('home-alarm-card');
+    const keypad = alarm.getByRole('dialog');
+    const disarm = alarm.getByRole('button', { name: 'Зняти', exact: true });
+    assert.equal(await keypad.isVisible(), false);
+    await disarm.click();
+    await keypad.waitFor();
+    const size = await keypad.boundingBox();
+    assert.ok(size.x >= 0 && size.x + size.width <= 360, 'keypad fits on a small phone');
+    await keypad.getByRole('button', { name: '9', exact: true }).click();
+    await keypad.getByRole('button', { name: 'Скасувати' }).click();
+    assert.equal(await keypad.isVisible(), false);
+    assert.deepEqual(await page.evaluate(() => window.alarmFixture.calls), []);
+    await disarm.click();
+    await page.keyboard.press('0');
+    await keypad.getByRole('button', { name: '1', exact: true }).click();
+    await keypad.getByRole('button', { name: '2', exact: true }).click();
+    assert.deepEqual(await page.evaluate(() => window.alarmFixture.calls), []);
+    await page.evaluate(() => window.alarmFixture.setState('pending', true));
+    await keypad.getByRole('button', { name: '3', exact: true }).click();
+    assert.deepEqual(await page.evaluate(() => window.alarmFixture.calls), [
+      ['alarm_control_panel', 'alarm_disarm', { entity_id: 'alarm_control_panel.example', code: '0123' }],
+    ]);
+    await keypad.getByText('Охорону не знято. Спробуйте ще раз.').waitFor();
+    assert.equal(await keypad.getByRole('img', { name: 'Введено 0 із 4 цифр' }).isVisible(), true);
+    for (const digit of '0432') await page.keyboard.press(digit);
+    await page.evaluate(() => window.alarmFixture.setState('disarmed', true));
+    await keypad.waitFor({ state: 'hidden' });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    assert.equal(await alarm.getByText('Знято з охорони', { exact: true }).isVisible(), true);
+    await alarm.getByRole('button', { name: 'Ніч', exact: true }).click();
+    assert.deepEqual(await page.evaluate(() => window.alarmFixture.calls), [
+      ['alarm_control_panel', 'alarm_disarm', { entity_id: 'alarm_control_panel.example', code: '0123' }],
+      ['alarm_control_panel', 'alarm_disarm', { entity_id: 'alarm_control_panel.example', code: '0432' }],
+      ['alarm_control_panel', 'alarm_arm_night', { entity_id: 'alarm_control_panel.example' }],
+    ]);
+    assert.equal(await keypad.isVisible(), false);
+  } finally {
+    await page.close();
+  }
+});
+
 async function mountSockets(page) {
   await page.evaluate(() => {
     const state = (value, unit) => ({ state: value, attributes: { unit_of_measurement: unit } });

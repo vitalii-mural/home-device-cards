@@ -46,6 +46,7 @@ const HOME_DEVICE_CARD_DEFAULTS = {
   light: { switch_entity: null },
   weather: { weather_entity: null },
   motion: { motion_entity: null, battery_entity: null, last_motion_entity: null, illuminance_entity: null },
+  alarm: { alarm_entity: null },
   socket: {
     switch_entity: null,
     power_entity: null,
@@ -170,6 +171,7 @@ const HOME_DEVICE_CARD_FIELDS = {
   ],
   light: [['switch_entity', 'Реле світла', 'switch']],
   motion: [['motion_entity', 'Датчик руху / присутності', 'binary_sensor'], ['illuminance_entity', 'Освітленість · необов’язково', 'sensor'], ['battery_entity', 'Заряд батареї · необов’язково', 'sensor'], ['last_motion_entity', 'Час останнього руху · необов’язково', 'sensor,input_datetime']],
+  alarm: [['alarm_entity', 'Панель охорони', 'alarm_control_panel']],
   weather: [['weather_entity', 'Погода', 'weather']],
   socket: [
     ['switch_entity', 'Керування розеткою', 'switch'],
@@ -255,6 +257,7 @@ const HOME_DEVICE_CARD_META = {
   room: ['home-room-card', 'Температура й вологість', 'Показує температуру, вологість і заряд батареї датчика.'],
   light: ['home-light-card', 'Підсвітка', 'Показує стан підсвітки та керує реле.'],
   motion: ['home-motion-card', 'Рух і присутність', 'Компактний стан датчика руху, час активності й історія.'],
+  alarm: ['home-alarm-card', 'Охорона', 'Постановка й зняття з охорони з автоматичним введенням PIN.'],
   weather: ['home-weather-card', 'Погода', 'Поточна погода та компактний погодинний і денний прогноз.'],
   socket: ['home-socket-card', 'Розетка й енергоспоживання', 'Керує живленням і показує потужність та енергоспоживання.'],
   tv: ['home-tv-card', 'Пульт Android TV', 'Компактне керування Android TV через сутність remote.'],

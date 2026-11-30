@@ -1,3 +1,8 @@
+## 1.1.30
+
+- Add an alarm card with Away and Night controls and an on-demand keypad.
+- Submit the PIN after the fourth digit and wait for the panel to confirm disarming.
+
 ## 1.1.29
 
 - Soften shared power controls with a pale green active fill and a solid muted unavailable state.
