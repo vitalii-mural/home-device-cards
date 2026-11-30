@@ -1,3 +1,8 @@
+## 1.1.27
+
+- Match the compact sockets card to the shared sensor list style and reduce spacing between names and readings.
+- Align the door state on the right below its battery reading while preserving history actions.
+
 ## 1.1.26
 
 - Add a compact socket list with per-device power controls, voltage, current, daily consumption and direct history links.

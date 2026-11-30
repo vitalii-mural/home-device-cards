@@ -1,19 +1,14 @@
 const HOME_SOCKETS_STYLE = `
-.single-card .outlets-card{padding:16px 16px 5px;border-radius:20px;background:var(--k-card);color:var(--k-text);font:14px/1.4 system-ui,sans-serif}
-.single-card .outlets-card header{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 0 9px}
 .single-card .outlets-card svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.single-card .outlets-card header span{display:grid;place-items:center;color:var(--k-muted)}
-.single-card .outlets-card header svg{width:17px;height:17px}
-.single-card .outlets-card h2{margin:0;font-size:14px;font-weight:500}
-.single-card .outlets-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:18px;align-items:center;padding:15px 0}
+.single-card .outlets-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:18px;align-items:center;padding:8px 0}
 .single-card .outlets-row+.outlets-row{border-top:1px solid var(--k-line)}
 .single-card .outlets-content{min-width:0}
 .single-card .outlets-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.single-card .outlets-main h3{margin:0;font-size:14px;font-weight:500;overflow-wrap:anywhere}
-.single-card .outlets-reading{display:flex;align-items:center;gap:3px;min-width:0;min-height:30px;padding:0;background:transparent;color:var(--k-muted);font:12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;position:relative}
+.single-card .outlets-main h3{margin:0;font-size:14px;font-weight:400;overflow-wrap:anywhere}
+.single-card .outlets-reading{display:flex;align-items:center;gap:3px;min-width:0;min-height:24px;padding:0;background:transparent;color:var(--k-muted);font:12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;position:relative}
 .single-card .outlets-reading small{font-size:11px;color:var(--k-muted)}
 .single-card .outlets-reading svg{width:12px;height:12px;flex-shrink:0}
-.single-card .outlets-power{font-size:22px;line-height:1;font-weight:500;color:var(--k-text);flex-shrink:0;letter-spacing:-.5px}
+.single-card .outlets-power{font-size:14px;line-height:1.4;font-weight:600;color:var(--k-text);flex-shrink:0}
 .single-card .outlets-power small{font-size:12px;font-weight:400;letter-spacing:0}
 .single-card .outlets-row[data-on=false] .outlets-power{color:var(--k-muted)}
 .single-card .outlets-metrics{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
@@ -25,9 +20,8 @@ const HOME_SOCKETS_STYLE = `
 .single-card .outlets-toggle[aria-busy=true] svg{visibility:hidden}
 .single-card .outlets-toggle[aria-busy=true] .outlets-spinner{display:block}
 .single-card .outlets-status{font-size:11px;color:var(--k-muted)}
-@media(pointer:coarse){.single-card .outlets-reading{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.single-card .outlets-spinner{animation:none}}
-@container device-card (max-width:365px){.single-card .outlets-card{padding:14px 12px 3px}.single-card .outlets-row{gap:15px}.single-card .outlets-metrics{gap:5px}.single-card .outlets-reading{font-size:11px;gap:2px}.single-card .outlets-reading svg{width:11px;height:11px}.single-card .outlets-power{font-size:22px}}
+@container device-card (max-width:365px){.single-card .outlets-row{gap:15px}.single-card .outlets-metrics{gap:5px}.single-card .outlets-reading{font-size:11px;gap:2px}.single-card .outlets-reading svg{width:11px;height:11px}.single-card .outlets-power{font-size:14px}}
 @container device-card (max-width:290px){.single-card .outlets-metrics{grid-template-columns:1fr 1fr}.single-card .outlets-metrics button:last-child{grid-column:1/-1;justify-content:flex-start}}
 `;
 
@@ -111,7 +105,7 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
           ${this._lucideIcon('power')}<span class="outlets-spinner" aria-hidden="true"></span></button>
       </section>`;
     }).join('');
-    return `<style>${HOME_SOCKETS_STYLE}</style><article class="outlets-card"><header><span>${this._lucideIcon('plug')}</span><h2>${this._escape(this._config.title?.trim() || 'Розетки')}</h2></header>
+    return `<style>${HOME_SOCKETS_STYLE}</style><article class="sensor-list outlets-card"><div class="sensor-list-row sensor-list-heading"><div class="sensor-list-title"><span class="sensor-list-icon">${this._lucideIcon('plug')}</span><h2>${this._escape(this._config.title?.trim() || 'Розетки')}</h2></div></div>
       ${rows || '<p class="secondary">Додай розетки в редакторі картки.</p>'}</article>`;
   }
 
