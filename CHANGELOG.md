@@ -1,3 +1,8 @@
+## 1.1.32
+
+- Tap to turn on a socket, or hold for one second and release to turn it off. Dragging or scrolling cancels the gesture.
+- Show hold progress on both individual socket cards and grouped outlets.
+
 ## 1.1.31
 
 - Give the alarm card a distinct pulsing alert state and show the sensors that triggered it.

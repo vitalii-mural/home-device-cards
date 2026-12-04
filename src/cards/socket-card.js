@@ -1,6 +1,66 @@
+// A hold commits on release so dragging after a long press still cancels it.
+function bindSocketPower(card, action, setPower) {
+  const root = card.shadowRoot;
+  const selector = `button[data-action="${action}"]`;
+  let press;
+  function cancel() {
+    press?.button.removeAttribute("data-holding");
+    press = null;
+  }
+  function start(event, id) {
+    const button = event.target.closest(selector);
+    if (!button || button.disabled) return;
+    const entity = button.dataset.entity;
+    const state = card._state(entity)?.state;
+    if (state !== "on" && state !== "off") return;
+    press = { button, id, entity, state, time: event.timeStamp, x: event.clientX, y: event.clientY, generation: card._generation };
+    if (state === "on") button.setAttribute("data-holding", "");
+  }
+  function moved(event) {
+    return Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8;
+  }
+  function finish(event, id) {
+    if (!press || press.id !== id) return;
+    const { button, entity, state, time, generation } = press;
+    const held = event.timeStamp - time >= 1000;
+    const dragged = event.type === "pointerup" && moved(event);
+    cancel();
+    if (dragged || !root.contains(button) || button.disabled || generation !== card._generation ||
+        card._state(entity)?.state !== state) return;
+    if ((state === "on") === held) setPower(entity, !held);
+  }
+  root.addEventListener("pointerdown", event => {
+    cancel();
+    if (!event.isPrimary || event.button !== 0) return;
+    start(event, event.pointerId);
+    if (press) press.button.setPointerCapture(event.pointerId);
+  });
+  root.addEventListener("pointermove", event => {
+    if (press?.id === event.pointerId && moved(event)) cancel();
+  });
+  root.addEventListener("pointerup", event => finish(event, event.pointerId));
+  for (const type of ["lostpointercapture", "pointercancel"]) {
+    root.addEventListener(type, event => { if (press?.id === event.pointerId) cancel(); });
+  }
+  for (const type of ["keydown", "keyup"]) {
+    root.addEventListener(type, event => {
+      if (![" ", "Enter"].includes(event.key) || !event.target.closest(selector)) return;
+      event.preventDefault();
+      if (type === "keyup") finish(event, event.key);
+      else if (!event.repeat) { cancel(); start(event, event.key); }
+    });
+  }
+  root.addEventListener("focusout", event => { if (press?.button === event.target) cancel(); });
+  root.addEventListener("wheel", cancel, { passive: true });
+  root.addEventListener("contextmenu", event => {
+    if (event.target.closest(selector)) event.preventDefault();
+  });
+}
+
 class HomeSocketCard extends HomeDeviceStandaloneCard {
   constructor() {
     super();
+    bindSocketPower(this, "socket-toggle", (_, on) => this._toggleSocket(on));
     this._socketHistories = new Map();
     this._socketHistoryTokens = new Map();
     this._socketHistoryLoading = new Set();
@@ -219,7 +279,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       (pending
         ? "Очікує підтвердження"
         : on
-          ? "Увімкнено"
+          ? "Увімкнено · Утримайте, щоб вимкнути"
           : available
             ? "Вимкнено"
             : "Недоступна") +
@@ -277,7 +337,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       pending
         ? "Очікує підтвердження"
         : on
-          ? "Увімкнено"
+          ? "Увімкнено · Утримайте, щоб вимкнути"
           : available
             ? "Вимкнено"
             : "Недоступна",
@@ -288,7 +348,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       button.setAttribute("aria-busy", String(pending));
       button.setAttribute(
         "aria-label",
-        (on ? "Вимкнути" : "Увімкнути") + " розетку",
+        (on ? "Утримайте, щоб вимкнути" : "Увімкнути") + " розетку",
       );
       button.dataset.pending = String(pending);
     }
@@ -314,12 +374,12 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
     this._renderSocketHistory("energy");
   }
 
-  async _toggleSocket() {
+  async _toggleSocket(on) {
     const entity = this._config.switch_entity;
     if (!this._available(entity) || this._busy(entity) || this._socketPending)
       return;
     const generation = this._generation;
-    const on = this._state(entity).state !== "on";
+    if (this._state(entity)?.state !== (on ? "off" : "on")) return;
     this._error = "";
     this._setHidden('[data-live="error"]', true);
     const pending = { entity, on, timer: null };
@@ -360,7 +420,6 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
   }
   _handleCardClick(button) {
     if (button?.dataset.action !== "socket-toggle") return false;
-    this._toggleSocket();
     return true;
   }
   _click(event) {

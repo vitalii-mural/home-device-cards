@@ -19,7 +19,8 @@ function createEnvironment() {
   const clearedTimers = [];
   let nextTimer = 1;
   class ShadowRoot {
-    addEventListener() {}
+    listeners = new Map();
+    addEventListener(type, listener) { this.listeners.set(type, listener); }
   }
   class HTMLElement {
     constructor() {
@@ -781,7 +782,7 @@ test("standalone card markup and sizing match pre-refactor characterization", as
     ],
     [
       "home-socket-card",
-      "9cde185dbe70fae5e604bc6454572a8baeaa9242319d07ffcc7d96a08e36ef23",
+      "fcc431fd2971bd4eec68fbe645d78f28f818b0a3921cddba2ce2b0588d28e3cd",
       4,
       { columns: 6, rows: 4, min_columns: 3, min_rows: 2 },
     ],
@@ -830,7 +831,7 @@ test("configured live-card markup matches pre-refactor characterization", async 
     ["home-boiler-card", "2090f4390b9384c88965e895c27537f54abb7e0263223ea5b1626d3a01777298"],
     ["home-air-card", "6728d78d46273ba2924dbfb227a10ab63911da4e5845f24400f20c6d30d4cd40"],
     ["home-room-card", "26cf1a038b7fcf7a8f53377ced22c86bcbebd4be5c72ed1e04db85ad173550f3"],
-    ["home-socket-card", "76c865a15f02e1f7b687c908769df0cda8f943df150042e0e9199876d186a9e5"],
+    ["home-socket-card", "94245971bb562461cc4b5efe259fb23ea894f495da6661048867227d913e3843"],
     ["home-river-card", "e5643629beb69ba09093c07d76a6821b5c2c938545b5a4811e11eab69fd97a6c"],
     ["home-battery-card", "016c8b1138c5bbe6af21cc90b26987fea518694ccb6eb8c2ae1acfe0fd7b5d9c"],
   ];
@@ -938,7 +939,34 @@ test("card-specific controls dispatch through their owning card classes", async 
   socket._click({
     target: { closest: () => ({ dataset: { action: "socket-toggle" } }) },
   });
-  assert.equal(socketToggleCount, 1);
+  assert.equal(socketToggleCount, 0);
+});
+
+test("single and grouped socket controls commit only a stationary tap-on or hold-off", async () => {
+  const { registry } = await loadCards();
+  for (const tag of ["home-socket-card", "home-sockets-card"]) {
+    const card = new (registry.get(tag))();
+    const calls = [];
+    card._toggleSocket = on => calls.push(on);
+    card._toggleOutlet = (_, on) => calls.push(on);
+    const button = {
+      dataset: { entity: "switch.test" }, closest: () => button,
+      setAttribute() {}, removeAttribute() {}, setPointerCapture() {},
+    };
+    card.shadowRoot.contains = node => node === button;
+    let state = "off";
+    card._state = () => ({ state });
+    const fire = (type, timeStamp, clientY = 0) => card.shadowRoot.listeners.get(type)({
+      type, target: button, isPrimary: true, pointerId: 1, button: 0, clientX: 0, clientY, timeStamp,
+    });
+    for (state of ["off", "on"]) {
+      fire("pointerdown", 0); fire("pointermove", 30, 20); fire("pointerup", 1200);
+      fire("pointerdown", 0); fire("pointercancel", 30); fire("pointerup", 40);
+      fire("pointerdown", 0); fire("pointerup", 50);
+      fire("pointerdown", 0); fire("pointerup", 1000);
+    }
+    assert.deepEqual(calls, [true, false]);
+  }
 });
 
 test("air refresh runs every ten seconds only while powered on and visible", async () => {
@@ -1164,7 +1192,7 @@ test("disconnect clears pending temperature and socket timers and reconnect rend
   socket._updateSocket = () => {
     updates++;
   };
-  const service = socket._toggleSocket();
+  const service = socket._toggleSocket(true);
   const socketTimer = socket._socketPending.timer;
   assert.ok(timers.has(socketTimer));
   socket.disconnectedCallback();

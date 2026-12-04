@@ -303,11 +303,14 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
 
   _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '', size = 'md' }) {
     const state = available ? (on ? 'on' : 'off') : 'unavailable';
+    const holdRing = ['socket-toggle', 'outlet-toggle'].includes(action)
+      ? '<svg class="socket-hold-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="100"/></svg>'
+      : '';
     return `<button type="button" class="home-power ${this._escape(className)}" data-action="${this._escape(action)}"
       data-entity="${this._escape(entity || '')}" data-power-entity="${this._escape(entity || '')}" data-power-state="${state}"
       ${size === 'sm' || size === 'lg' ? `data-power-size="${size}" ` : ''}${command ? `data-command="${this._escape(command)}"` : ''}
       aria-label="${this._escape(label)}" aria-pressed="${on}" aria-busy="${busy}" data-pending="${busy}"
-      ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
+      ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}${holdRing}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
   }
 
   _updatePowerButtons() {

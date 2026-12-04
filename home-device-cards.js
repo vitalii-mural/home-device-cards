@@ -2,6 +2,11 @@ customElements.whenDefined('home-dashboard').then(() => {
 const HOME_DEVICE_CARD_STYLE = ":host{display:block;color-scheme:light;--k-bg:#f4f3ef;--k-card:#fff;--k-text:#26322e;--k-muted:#64716b;--k-line:#e5e8e1;--k-soft:#edf0eb;--k-warm:#a46135;--k-warm-bg:#fbefe3;--k-cool:#386d7b;--k-cool-bg:#e9f2f3;--k-accent:#55765f;--k-accent-bg:#e8f0e7;--k-danger:#a53333}\n:host([dark]){color-scheme:dark;--k-bg:#171a1c;--k-card:#24282b;--k-text:#eef1ed;--k-muted:#abb6af;--k-line:#363d3b;--k-soft:#303735;--k-warm:#efb185;--k-warm-bg:#3b3028;--k-cool:#94cbd3;--k-cool-bg:#26373c;--k-accent:#a5cfaf;--k-accent-bg:#2d3e32;--k-danger:#ffb4ab}\n*{box-sizing:border-box}ha-card{display:block;background:transparent;box-shadow:none;border:0;border-radius:0;color:var(--k-text);font-family:var(--primary-font-family,system-ui,sans-serif)}\n.screen{max-width:440px;width:100%;margin:0 auto;background:var(--k-bg);border-radius:28px;padding:24px 17px 12px;min-height:360px}\nheader{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 6px 19px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--k-muted)}h1{font-size:31px;line-height:1.2;letter-spacing:-1px;font-weight:500;margin:4px 0 0}h2{font-size:15px;line-height:1.4;font-weight:500;letter-spacing:-.2px;margin:0}h3{font-size:14px;font-weight:500;margin:0 0 12px}.header-icon{color:var(--k-accent);--mdc-icon-size:23px}\nmain{display:grid;gap:13px}.panel{padding:17px;border-radius:23px;background:var(--k-card)}.panel-top{display:flex;align-items:center;justify-content:space-between;gap:9px}.heading{display:flex;align-items:center;gap:10px;min-width:0}.device-icon{height:39px;width:39px;flex-shrink:0;border-radius:14px;display:grid;place-items:center;--mdc-icon-size:21px}.warm{background:var(--k-warm-bg);color:var(--k-warm)}.cool{background:var(--k-cool-bg);color:var(--k-cool)}.neutral{background:var(--k-soft);color:var(--k-muted)}\n.secondary{display:block;color:var(--k-muted);font-size:11px;line-height:1.5;margin-top:2px}.heating{color:var(--k-warm)}button,select{font:inherit;font-size:12px;color:inherit}button{border:0;cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--k-accent);outline-offset:3px}button:disabled,select:disabled{cursor:default;opacity:.42}button[disabled] ha-icon{opacity:.7}.icon-button,.round{display:grid;place-items:center;width:44px;height:44px;min-width:44px;border-radius:50%;background:var(--k-soft);--mdc-icon-size:19px}.icon-button.active-warm{background:var(--k-warm-bg);color:var(--k-warm)}.icon-button.active-cool{background:var(--k-cool-bg);color:var(--k-cool)}\n.water-large{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:25px 1px 20px}.current{font-size:54px;line-height:1;letter-spacing:-2px;font-weight:400;white-space:nowrap;font-variant-numeric:tabular-nums}.degree{font-size:18px;letter-spacing:0;vertical-align:top;display:inline-block;margin:4px 0 0 3px}.setpoint{text-align:center}.adjust{display:flex;align-items:center;gap:9px;margin-top:8px}.adjust .round{width:40px;height:40px;min-width:40px}.target{font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}.progress{height:6px;background:var(--k-soft);border-radius:5px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--k-warm);border-radius:5px}.waiting.progress>span{background:var(--k-muted)}.time{display:flex;align-items:center;gap:6px;color:var(--k-muted);font-size:11px;margin-top:12px;--mdc-icon-size:14px}\n.features,.modes{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:4px;padding:4px;background:var(--k-soft);border-radius:14px;margin-top:14px}.feature,.mode{min-height:42px;border-radius:10px;font-size:11px;background:transparent;padding:6px 3px;white-space:nowrap}.feature[aria-pressed=true]{background:var(--k-card);color:var(--k-warm)}.mode{display:flex;align-items:center;justify-content:center;gap:4px;--mdc-icon-size:15px}.mode[aria-pressed=true]{background:var(--k-card);color:var(--k-cool)}\n.air-temperature{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:23px 11px;text-align:center}.air-value{font-size:43px;line-height:1;letter-spacing:-1.8px;font-variant-numeric:tabular-nums}.air-degree{font-size:17px;vertical-align:top}.fan{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px;font-size:11px;color:var(--k-muted)}.fan-label{display:flex;align-items:center;gap:7px;--mdc-icon-size:16px}.fan select{max-width:145px;min-height:36px;background:transparent;border:0;border-radius:8px;padding:7px 6px;font-size:11px}.fan option{background:var(--k-card);color:var(--k-text)}\n.small-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.metric{position:relative;border-radius:21px;background:var(--k-card);padding:17px;min-width:0}.metric>ha-icon{position:absolute;right:14px;top:17px;color:var(--k-muted);--mdc-icon-size:17px}.metric-value{display:block;margin-top:10px;font-size:27px;font-variant-numeric:tabular-nums;letter-spacing:-.8px}.metric-value small{font-size:13px;letter-spacing:0;color:var(--k-muted)}.metric .secondary{padding-right:15px}.empty-caption{display:block;color:var(--k-muted);font-size:11px;margin-top:4px}\n.status-dot{width:7px;height:7px;border-radius:50%;background:var(--k-muted);margin-right:5px}.status-dot.online{background:var(--k-accent)}.river-values{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:18px}.river-value{font-size:29px;line-height:1.2;font-variant-numeric:tabular-nums}.river-value small{font-size:14px}.power-values{font-size:16px;margin-top:5px;font-variant-numeric:tabular-nums}.text-button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 0 0;color:var(--k-muted);background:transparent;font-size:11px;min-height:38px;--mdc-icon-size:16px}\n.links{display:grid;gap:8px}.link{display:flex;align-items:center;gap:12px;width:100%;padding:14px 17px;border-radius:18px;background:var(--k-card);text-align:left;color:var(--k-text);text-decoration:none;--mdc-icon-size:20px;min-height:67px}.link>ha-icon{flex-shrink:0;color:var(--k-muted)}.link .chevron{margin-left:auto;--mdc-icon-size:17px}.link strong{font-size:12px;font-weight:500}.link small{display:block;font-size:11px;font-weight:400;color:var(--k-muted);margin-top:3px}\nnav{display:flex;justify-content:space-around;gap:5px;border-top:1px solid var(--k-line);margin-top:17px;padding-top:12px}.nav-button{display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;color:var(--k-muted);border-radius:14px;padding:8px 17px;font-size:11px;min-width:75px;--mdc-icon-size:20px}.nav-button[aria-pressed=true]{background:var(--k-accent-bg);color:var(--k-accent)}\n.data-row{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--k-line);padding:12px 0;font-size:12px;line-height:1.5}.data-row:last-child{border:0}.data-row>span:last-child{text-align:right;font-variant-numeric:tabular-nums}.subheading{font-size:11px;color:var(--k-muted);margin:6px 0 3px}.notice{font-size:12px;line-height:1.6;color:var(--k-muted);margin:0}.error{padding:12px 15px;border-radius:15px;background:var(--k-card);color:var(--k-danger);font-size:12px;line-height:1.5}.graph-slot{min-height:120px}.graph-slot>*{display:block}.button-row{display:flex;gap:8px;flex-wrap:wrap}.flat-button{background:var(--k-soft);border-radius:12px;min-height:44px;padding:10px 14px;font-size:12px}.wide-button{width:100%;text-align:left}.powered-note{font-size:11px;color:var(--k-muted);line-height:1.5}.screen [hidden]{display:none!important}\n\n@media(pointer:coarse){.feature,.mode,.fan select,.round,.adjust .round{min-height:44px}.adjust .round{min-width:40px;width:40px}}\n.screen[data-layout=desktop]{max-width:none;min-height:calc(100vh - 56px);padding:28px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;gap:22px;border-radius:0}\n.screen[data-layout=desktop] header{padding:0}.screen[data-layout=desktop] .header-icon{display:none}.desktop-caption{font-size:12px;color:var(--k-muted);margin:8px 0 0}\n.screen[data-layout=desktop] nav{grid-column:2;grid-row:1;margin:0;padding:0;border:0;align-self:center}.screen[data-layout=desktop] main{grid-column:1/-1;min-width:0;align-content:start}\n.desktop-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:'water air overview' 'energy energy energy';gap:16px;align-items:start}\n.desktop-water{grid-area:water}.desktop-air{grid-area:air}.desktop-overview{grid-area:overview;display:grid;gap:14px;min-width:0}.desktop-energy{grid-area:energy;min-width:0}.desktop-media{grid-area:media;min-width:0}\n.desktop-water>.panel,.desktop-air>.panel{min-height:300px}.desktop-board .panel{padding:20px}.desktop-board .current{font-size:52px}.desktop-board .water-large{margin-top:30px;margin-bottom:25px}.desktop-board .heading{gap:8px}.desktop-board h2{font-size:14px}.desktop-board .target{font-size:19px}.desktop-board .adjust{gap:6px}.desktop-board .adjust .round{width:34px;min-width:34px;height:38px}.desktop-board .metric{padding:15px}.desktop-board .metric .secondary{padding-right:14px}.desktop-board .metric-value{font-size:26px}\n.energy-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.power-now{font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}.power-now small{font-size:11px;color:var(--k-muted)}.energy-stats{display:flex;gap:34px;margin:16px 0 10px}.energy-stats strong{display:block;font-size:24px;font-weight:400;margin-top:4px;font-variant-numeric:tabular-nums}.energy-stats strong small{font-size:11px;color:var(--k-muted)}.desktop-energy .graph-slot{min-height:180px}.desktop-energy .text-button{border-top:1px solid var(--k-line)}.desktop-media>.device-icon{margin-bottom:16px}.desktop-media .link{background:var(--k-soft);margin-top:22px;padding:12px}.desktop-media .notice{margin-top:14px}\n.screen[data-columns=two] .desktop-board{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'water air' 'overview overview' 'energy energy'}.screen[data-columns=two] .desktop-overview{grid-template-columns:1fr 1fr;align-items:stretch}.screen[data-columns=two] .desktop-overview>.small-grid{align-content:stretch}.screen[data-columns=two] .energy-heading{align-items:start;flex-direction:column}.screen[data-columns=two] .energy-stats{gap:16px;flex-wrap:wrap}.screen[data-columns=two]{padding:20px}";
 
 const HOME_DEVICE_FEEDBACK_STYLE = `
+.socket-power-button,.outlets-toggle{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.single-card .home-power svg.socket-hold-ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;pointer-events:none;transform:rotate(-90deg);visibility:hidden}
+.home-power[data-holding] .socket-hold-ring{visibility:visible!important}
+.home-power[data-holding] .socket-hold-ring circle{stroke-dasharray:100;animation:socket-hold 1s linear forwards}
+@keyframes socket-hold{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 .single-card .outage-card{padding:18px;border-radius:23px}
 .single-card .outage-header{display:grid;align-items:start;justify-content:space-between;gap:10px;padding:0 0 13px;grid-template-columns:minmax(0,1fr) auto}
 .single-card .outage-header h2{font-size:16px;font-weight:600}
@@ -987,11 +992,14 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
 
   _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '', size = 'md' }) {
     const state = available ? (on ? 'on' : 'off') : 'unavailable';
+    const holdRing = ['socket-toggle', 'outlet-toggle'].includes(action)
+      ? '<svg class="socket-hold-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="100"/></svg>'
+      : '';
     return `<button type="button" class="home-power ${this._escape(className)}" data-action="${this._escape(action)}"
       data-entity="${this._escape(entity || '')}" data-power-entity="${this._escape(entity || '')}" data-power-state="${state}"
       ${size === 'sm' || size === 'lg' ? `data-power-size="${size}" ` : ''}${command ? `data-command="${this._escape(command)}"` : ''}
       aria-label="${this._escape(label)}" aria-pressed="${on}" aria-busy="${busy}" data-pending="${busy}"
-      ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
+      ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}${holdRing}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
   }
 
   _updatePowerButtons() {
@@ -3361,9 +3369,69 @@ class HomeRoomCard extends HomeDeviceStandaloneCard {
 }
 if (!customElements.get("home-room-card"))
   customElements.define("home-room-card", HomeRoomCard);
+// A hold commits on release so dragging after a long press still cancels it.
+function bindSocketPower(card, action, setPower) {
+  const root = card.shadowRoot;
+  const selector = `button[data-action="${action}"]`;
+  let press;
+  function cancel() {
+    press?.button.removeAttribute("data-holding");
+    press = null;
+  }
+  function start(event, id) {
+    const button = event.target.closest(selector);
+    if (!button || button.disabled) return;
+    const entity = button.dataset.entity;
+    const state = card._state(entity)?.state;
+    if (state !== "on" && state !== "off") return;
+    press = { button, id, entity, state, time: event.timeStamp, x: event.clientX, y: event.clientY, generation: card._generation };
+    if (state === "on") button.setAttribute("data-holding", "");
+  }
+  function moved(event) {
+    return Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8;
+  }
+  function finish(event, id) {
+    if (!press || press.id !== id) return;
+    const { button, entity, state, time, generation } = press;
+    const held = event.timeStamp - time >= 1000;
+    const dragged = event.type === "pointerup" && moved(event);
+    cancel();
+    if (dragged || !root.contains(button) || button.disabled || generation !== card._generation ||
+        card._state(entity)?.state !== state) return;
+    if ((state === "on") === held) setPower(entity, !held);
+  }
+  root.addEventListener("pointerdown", event => {
+    cancel();
+    if (!event.isPrimary || event.button !== 0) return;
+    start(event, event.pointerId);
+    if (press) press.button.setPointerCapture(event.pointerId);
+  });
+  root.addEventListener("pointermove", event => {
+    if (press?.id === event.pointerId && moved(event)) cancel();
+  });
+  root.addEventListener("pointerup", event => finish(event, event.pointerId));
+  for (const type of ["lostpointercapture", "pointercancel"]) {
+    root.addEventListener(type, event => { if (press?.id === event.pointerId) cancel(); });
+  }
+  for (const type of ["keydown", "keyup"]) {
+    root.addEventListener(type, event => {
+      if (![" ", "Enter"].includes(event.key) || !event.target.closest(selector)) return;
+      event.preventDefault();
+      if (type === "keyup") finish(event, event.key);
+      else if (!event.repeat) { cancel(); start(event, event.key); }
+    });
+  }
+  root.addEventListener("focusout", event => { if (press?.button === event.target) cancel(); });
+  root.addEventListener("wheel", cancel, { passive: true });
+  root.addEventListener("contextmenu", event => {
+    if (event.target.closest(selector)) event.preventDefault();
+  });
+}
+
 class HomeSocketCard extends HomeDeviceStandaloneCard {
   constructor() {
     super();
+    bindSocketPower(this, "socket-toggle", (_, on) => this._toggleSocket(on));
     this._socketHistories = new Map();
     this._socketHistoryTokens = new Map();
     this._socketHistoryLoading = new Set();
@@ -3582,7 +3650,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       (pending
         ? "Очікує підтвердження"
         : on
-          ? "Увімкнено"
+          ? "Увімкнено · Утримайте, щоб вимкнути"
           : available
             ? "Вимкнено"
             : "Недоступна") +
@@ -3640,7 +3708,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       pending
         ? "Очікує підтвердження"
         : on
-          ? "Увімкнено"
+          ? "Увімкнено · Утримайте, щоб вимкнути"
           : available
             ? "Вимкнено"
             : "Недоступна",
@@ -3651,7 +3719,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       button.setAttribute("aria-busy", String(pending));
       button.setAttribute(
         "aria-label",
-        (on ? "Вимкнути" : "Увімкнути") + " розетку",
+        (on ? "Утримайте, щоб вимкнути" : "Увімкнути") + " розетку",
       );
       button.dataset.pending = String(pending);
     }
@@ -3677,12 +3745,12 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
     this._renderSocketHistory("energy");
   }
 
-  async _toggleSocket() {
+  async _toggleSocket(on) {
     const entity = this._config.switch_entity;
     if (!this._available(entity) || this._busy(entity) || this._socketPending)
       return;
     const generation = this._generation;
-    const on = this._state(entity).state !== "on";
+    if (this._state(entity)?.state !== (on ? "off" : "on")) return;
     this._error = "";
     this._setHidden('[data-live="error"]', true);
     const pending = { entity, on, timer: null };
@@ -3723,7 +3791,6 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
   }
   _handleCardClick(button) {
     if (button?.dataset.action !== "socket-toggle") return false;
-    this._toggleSocket();
     return true;
   }
   _click(event) {
@@ -3757,6 +3824,7 @@ const HOME_SOCKETS_STYLE = `
 class HomeSocketsCard extends HomeNamedSensorListCard {
   constructor() {
     super();
+    bindSocketPower(this, "outlet-toggle", (entity, on) => this._toggleOutlet(entity, on));
     this._outletPending = new Map();
   }
 
@@ -3856,10 +3924,10 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
       toggle.disabled = !available || waiting;
       toggle.setAttribute('aria-pressed', String(on));
       toggle.setAttribute('aria-busy', String(waiting));
-      toggle.setAttribute('aria-label', `${on ? 'Вимкнути' : 'Увімкнути'}: ${name}`);
+      toggle.setAttribute('aria-label', `${on ? 'Утримайте, щоб вимкнути' : 'Увімкнути'}: ${name}`);
       const status = node.querySelector('.outlets-status');
-      status.hidden = available && !waiting;
-      status.textContent = waiting ? 'Очікує підтвердження' : available ? '' : 'Немає зв’язку';
+      status.hidden = available && !waiting && !on;
+      status.textContent = waiting ? 'Очікує підтвердження' : on ? 'Утримайте, щоб вимкнути' : available ? '' : 'Немає зв’язку';
       for (const metric of node.querySelectorAll('[data-key]')) {
         const { key, digits, conversion, label } = metric.dataset;
         const value = this._outletReading(row, key, Number(digits), conversion);
@@ -3871,11 +3939,11 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
     }
   }
 
-  async _toggleOutlet(entity) {
+  async _toggleOutlet(entity, on) {
     if (!this._config.sockets.some(row => row.switch_entity === entity) || this._outletPending.has(entity)) return;
     const state = this._state(entity)?.state;
-    if (state !== 'on' && state !== 'off') return;
-    const pending = { on: state !== 'on', timer: null };
+    if (state !== (on ? 'off' : 'on')) return;
+    const pending = { on, timer: null };
     this._outletPending.set(entity, pending);
     this._error = '';
     const fail = message => {
@@ -3899,7 +3967,6 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
     const button = event.target.closest('button[data-action]');
     if (button?.disabled) return;
     if (button?.dataset.action === 'outlet-toggle') {
-      this._toggleOutlet(button.dataset.entity);
       return;
     }
     if (button?.dataset.action === 'outlet-history') {

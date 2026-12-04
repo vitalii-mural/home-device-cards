@@ -21,6 +21,7 @@ const HOME_SOCKETS_STYLE = `
 class HomeSocketsCard extends HomeNamedSensorListCard {
   constructor() {
     super();
+    bindSocketPower(this, "outlet-toggle", (entity, on) => this._toggleOutlet(entity, on));
     this._outletPending = new Map();
   }
 
@@ -120,10 +121,10 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
       toggle.disabled = !available || waiting;
       toggle.setAttribute('aria-pressed', String(on));
       toggle.setAttribute('aria-busy', String(waiting));
-      toggle.setAttribute('aria-label', `${on ? 'Вимкнути' : 'Увімкнути'}: ${name}`);
+      toggle.setAttribute('aria-label', `${on ? 'Утримайте, щоб вимкнути' : 'Увімкнути'}: ${name}`);
       const status = node.querySelector('.outlets-status');
-      status.hidden = available && !waiting;
-      status.textContent = waiting ? 'Очікує підтвердження' : available ? '' : 'Немає зв’язку';
+      status.hidden = available && !waiting && !on;
+      status.textContent = waiting ? 'Очікує підтвердження' : on ? 'Утримайте, щоб вимкнути' : available ? '' : 'Немає зв’язку';
       for (const metric of node.querySelectorAll('[data-key]')) {
         const { key, digits, conversion, label } = metric.dataset;
         const value = this._outletReading(row, key, Number(digits), conversion);
@@ -135,11 +136,11 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
     }
   }
 
-  async _toggleOutlet(entity) {
+  async _toggleOutlet(entity, on) {
     if (!this._config.sockets.some(row => row.switch_entity === entity) || this._outletPending.has(entity)) return;
     const state = this._state(entity)?.state;
-    if (state !== 'on' && state !== 'off') return;
-    const pending = { on: state !== 'on', timer: null };
+    if (state !== (on ? 'off' : 'on')) return;
+    const pending = { on, timer: null };
     this._outletPending.set(entity, pending);
     this._error = '';
     const fail = message => {
@@ -163,7 +164,6 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
     const button = event.target.closest('button[data-action]');
     if (button?.disabled) return;
     if (button?.dataset.action === 'outlet-toggle') {
-      this._toggleOutlet(button.dataset.entity);
       return;
     }
     if (button?.dataset.action === 'outlet-history') {

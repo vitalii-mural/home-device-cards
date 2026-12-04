@@ -182,6 +182,8 @@ test('socket list shows converted readings, opens history and waits for each rel
     await first.locator('[data-key="voltage_entity"]').click();
     assert.deepEqual(await page.evaluate(() => window.socketHistory), { entityId: 'sensor.outlet_voltage', view: 'history' });
     await first.locator('.outlets-toggle').click();
+    assert.deepEqual(await page.evaluate(() => window.socketCalls), []);
+    await first.locator('.outlets-toggle').click({ delay: 1100 });
     assert.equal(await first.locator('.outlets-toggle').getAttribute('aria-pressed'), 'true');
     assert.equal(await first.locator('.outlets-toggle').getAttribute('aria-busy'), 'true');
     await second.locator('.outlets-toggle').click();
@@ -217,7 +219,7 @@ test('socket list ignores stale failures and clears an unconfirmed command after
     await page.evaluate(() => {
       window.socketHass.callService = () => new Promise((resolve, reject) => { window.rejectOldSocket = reject; });
     });
-    await card.locator('.outlets-toggle').first().click();
+    await card.locator('.outlets-toggle').first().click({ delay: 1100 });
     await page.evaluate(() => {
       const config = window.socketList._config;
       window.socketList.setConfig(config);
@@ -226,12 +228,12 @@ test('socket list ignores stale failures and clears an unconfirmed command after
     assert.equal(await card.locator('[data-live="error"]').isVisible(), false);
     assert.equal(await card.locator('.outlets-toggle').first().getAttribute('aria-busy'), 'false');
     await page.evaluate(() => { window.socketHass.callService = async () => {}; });
-    await card.locator('.outlets-toggle').first().click();
+    await card.locator('.outlets-toggle').first().click({ delay: 1100 });
     await page.clock.fastForward(15001);
     assert.match(await card.locator('[data-live="error"]').innerText(), /15 секунд/);
     assert.equal(await card.locator('.outlets-toggle').first().isEnabled(), true);
     await page.evaluate(() => { window.socketHass.callService = async () => { throw new Error('Fixture rejection'); }; });
-    await card.locator('.outlets-toggle').first().click();
+    await card.locator('.outlets-toggle').first().click({ delay: 1100 });
     await page.waitForFunction(() => window.socketList._error === 'Fixture rejection');
     assert.equal(await card.locator('.outlets-toggle').first().getAttribute('aria-pressed'), 'true');
     assert.equal(await card.locator('.outlets-toggle').first().isEnabled(), true);
