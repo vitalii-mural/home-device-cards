@@ -291,6 +291,30 @@
       });
     refresh();
     cards.forEach((c) => document.querySelector("main").append(c));
+    if (new URLSearchParams(location.search).get("view") === "sockets") {
+      const single = cards[4];
+      const group = document.createElement("home-sockets-card");
+      const second = "switch.preview_spare";
+      hass.states[second] = { state: "off", attributes: {} };
+      group.setConfig({ sockets: [
+        { ...defaults.socket, name: "Кухня" },
+        { switch_entity: second, name: "Спальня" },
+      ] });
+      const main = document.querySelector("main");
+      main.style.cssText = "max-width:390px;margin:auto;min-height:110vh;align-content:start";
+      main.replaceChildren(group, single);
+      document.querySelector("nav").hidden = true;
+      document.querySelector("nav").style.display = "none";
+      document.querySelector("#results").remove();
+      hass.callService = async (domain, service, { entity_id }) => {
+        if (domain !== "switch" || !["turn_on","turn_off"].includes(service)) return;
+        hass.states[entity_id] = { ...hass.states[entity_id], state: service === "turn_on" ? "on" : "off" };
+        group.hass = { ...hass };
+        single.hass = { ...hass };
+      };
+      group.hass = { ...hass };
+      return;
+    }
     document.querySelector("#offline").onclick = () => {
       hass.states = Object.fromEntries(
         Object.entries(initial).map(([k, v]) => [

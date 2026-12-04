@@ -782,7 +782,7 @@ test("standalone card markup and sizing match pre-refactor characterization", as
     ],
     [
       "home-socket-card",
-      "fcc431fd2971bd4eec68fbe645d78f28f818b0a3921cddba2ce2b0588d28e3cd",
+      "9cde185dbe70fae5e604bc6454572a8baeaa9242319d07ffcc7d96a08e36ef23",
       4,
       { columns: 6, rows: 4, min_columns: 3, min_rows: 2 },
     ],
@@ -831,7 +831,7 @@ test("configured live-card markup matches pre-refactor characterization", async 
     ["home-boiler-card", "2090f4390b9384c88965e895c27537f54abb7e0263223ea5b1626d3a01777298"],
     ["home-air-card", "6728d78d46273ba2924dbfb227a10ab63911da4e5845f24400f20c6d30d4cd40"],
     ["home-room-card", "26cf1a038b7fcf7a8f53377ced22c86bcbebd4be5c72ed1e04db85ad173550f3"],
-    ["home-socket-card", "94245971bb562461cc4b5efe259fb23ea894f495da6661048867227d913e3843"],
+    ["home-socket-card", "76c865a15f02e1f7b687c908769df0cda8f943df150042e0e9199876d186a9e5"],
     ["home-river-card", "e5643629beb69ba09093c07d76a6821b5c2c938545b5a4811e11eab69fd97a6c"],
     ["home-battery-card", "016c8b1138c5bbe6af21cc90b26987fea518694ccb6eb8c2ae1acfe0fd7b5d9c"],
   ];

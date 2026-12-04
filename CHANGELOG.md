@@ -1,3 +1,7 @@
+## 1.1.33
+
+- Keep the hold indicator inside the power button and remove the visible instruction from socket cards.
+
 ## 1.1.32
 
 - Tap to turn on a socket, or hold for one second and release to turn it off. Dragging or scrolling cancels the gesture.

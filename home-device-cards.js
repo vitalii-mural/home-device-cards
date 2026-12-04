@@ -3,10 +3,15 @@ const HOME_DEVICE_CARD_STYLE = ":host{display:block;color-scheme:light;--k-bg:#f
 
 const HOME_DEVICE_FEEDBACK_STYLE = `
 .socket-power-button,.outlets-toggle{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
-.single-card .home-power svg.socket-hold-ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;pointer-events:none;transform:rotate(-90deg);visibility:hidden}
-.home-power[data-holding] .socket-hold-ring{visibility:visible!important}
-.home-power[data-holding] .socket-hold-ring circle{stroke-dasharray:100;animation:socket-hold 1s linear forwards}
-@keyframes socket-hold{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.home-power[data-holding]::after{content:"";position:absolute;inset:2px;border:2px solid currentColor;border-radius:50%;pointer-events:none;animation:socket-hold-sweep 1s linear both}
+@keyframes socket-hold-sweep{
+  0%{clip-path:polygon(50% 50%,50% 0,50% 0,50% 0,50% 0,50% 0,50% 0)}
+  12.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 0,100% 0,100% 0,100% 0)}
+  37.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,100% 100%,100% 100%,100% 100%)}
+  62.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 100%,0 100%)}
+  87.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 0,0 0)}
+  100%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 0,50% 0)}
+}
 .single-card .outage-card{padding:18px;border-radius:23px}
 .single-card .outage-header{display:grid;align-items:start;justify-content:space-between;gap:10px;padding:0 0 13px;grid-template-columns:minmax(0,1fr) auto}
 .single-card .outage-header h2{font-size:16px;font-weight:600}
@@ -992,14 +997,11 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
 
   _powerButton({ action, entity, label, on = false, available = true, busy = false, className = '', command = '', size = 'md' }) {
     const state = available ? (on ? 'on' : 'off') : 'unavailable';
-    const holdRing = ['socket-toggle', 'outlet-toggle'].includes(action)
-      ? '<svg class="socket-hold-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" pathLength="100"/></svg>'
-      : '';
     return `<button type="button" class="home-power ${this._escape(className)}" data-action="${this._escape(action)}"
       data-entity="${this._escape(entity || '')}" data-power-entity="${this._escape(entity || '')}" data-power-state="${state}"
       ${size === 'sm' || size === 'lg' ? `data-power-size="${size}" ` : ''}${command ? `data-command="${this._escape(command)}"` : ''}
       aria-label="${this._escape(label)}" aria-pressed="${on}" aria-busy="${busy}" data-pending="${busy}"
-      ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}${holdRing}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
+      ${!available || busy ? 'disabled' : ''}>${this._lucideIcon('power')}<span class="home-power-spinner" aria-hidden="true"></span></button>`;
   }
 
   _updatePowerButtons() {
@@ -3650,7 +3652,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       (pending
         ? "Очікує підтвердження"
         : on
-          ? "Увімкнено · Утримайте, щоб вимкнути"
+          ? "Увімкнено"
           : available
             ? "Вимкнено"
             : "Недоступна") +
@@ -3708,7 +3710,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       pending
         ? "Очікує підтвердження"
         : on
-          ? "Увімкнено · Утримайте, щоб вимкнути"
+          ? "Увімкнено"
           : available
             ? "Вимкнено"
             : "Недоступна",
@@ -3926,8 +3928,8 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
       toggle.setAttribute('aria-busy', String(waiting));
       toggle.setAttribute('aria-label', `${on ? 'Утримайте, щоб вимкнути' : 'Увімкнути'}: ${name}`);
       const status = node.querySelector('.outlets-status');
-      status.hidden = available && !waiting && !on;
-      status.textContent = waiting ? 'Очікує підтвердження' : on ? 'Утримайте, щоб вимкнути' : available ? '' : 'Немає зв’язку';
+      status.hidden = available && !waiting;
+      status.textContent = waiting ? 'Очікує підтвердження' : available ? '' : 'Немає зв’язку';
       for (const metric of node.querySelectorAll('[data-key]')) {
         const { key, digits, conversion, label } = metric.dataset;
         const value = this._outletReading(row, key, Number(digits), conversion);

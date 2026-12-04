@@ -123,8 +123,8 @@ class HomeSocketsCard extends HomeNamedSensorListCard {
       toggle.setAttribute('aria-busy', String(waiting));
       toggle.setAttribute('aria-label', `${on ? 'Утримайте, щоб вимкнути' : 'Увімкнути'}: ${name}`);
       const status = node.querySelector('.outlets-status');
-      status.hidden = available && !waiting && !on;
-      status.textContent = waiting ? 'Очікує підтвердження' : on ? 'Утримайте, щоб вимкнути' : available ? '' : 'Немає зв’язку';
+      status.hidden = available && !waiting;
+      status.textContent = waiting ? 'Очікує підтвердження' : available ? '' : 'Немає зв’язку';
       for (const metric of node.querySelectorAll('[data-key]')) {
         const { key, digits, conversion, label } = metric.dataset;
         const value = this._outletReading(row, key, Number(digits), conversion);

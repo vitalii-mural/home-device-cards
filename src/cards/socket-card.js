@@ -279,7 +279,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       (pending
         ? "Очікує підтвердження"
         : on
-          ? "Увімкнено · Утримайте, щоб вимкнути"
+          ? "Увімкнено"
           : available
             ? "Вимкнено"
             : "Недоступна") +
@@ -337,7 +337,7 @@ class HomeSocketCard extends HomeDeviceStandaloneCard {
       pending
         ? "Очікує підтвердження"
         : on
-          ? "Увімкнено · Утримайте, щоб вимкнути"
+          ? "Увімкнено"
           : available
             ? "Вимкнено"
             : "Недоступна",

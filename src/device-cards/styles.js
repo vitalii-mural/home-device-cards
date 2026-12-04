@@ -2,10 +2,15 @@ const HOME_DEVICE_CARD_STYLE = ":host{display:block;color-scheme:light;--k-bg:#f
 
 const HOME_DEVICE_FEEDBACK_STYLE = `
 .socket-power-button,.outlets-toggle{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
-.single-card .home-power svg.socket-hold-ring{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;pointer-events:none;transform:rotate(-90deg);visibility:hidden}
-.home-power[data-holding] .socket-hold-ring{visibility:visible!important}
-.home-power[data-holding] .socket-hold-ring circle{stroke-dasharray:100;animation:socket-hold 1s linear forwards}
-@keyframes socket-hold{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.home-power[data-holding]::after{content:"";position:absolute;inset:2px;border:2px solid currentColor;border-radius:50%;pointer-events:none;animation:socket-hold-sweep 1s linear both}
+@keyframes socket-hold-sweep{
+  0%{clip-path:polygon(50% 50%,50% 0,50% 0,50% 0,50% 0,50% 0,50% 0)}
+  12.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 0,100% 0,100% 0,100% 0)}
+  37.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,100% 100%,100% 100%,100% 100%)}
+  62.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 100%,0 100%)}
+  87.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 0,0 0)}
+  100%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 100%,0 100%,0 0,50% 0)}
+}
 .single-card .outage-card{padding:18px;border-radius:23px}
 .single-card .outage-header{display:grid;align-items:start;justify-content:space-between;gap:10px;padding:0 0 13px;grid-template-columns:minmax(0,1fr) auto}
 .single-card .outage-header h2{font-size:16px;font-weight:600}

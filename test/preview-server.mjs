@@ -24,6 +24,6 @@ createServer(async (request, response) => {
   } catch {
     response.writeHead(500).end('Run npm run build first.');
   }
-}).listen(8769, '127.0.0.1', () => {
-  console.log('Card preview: http://127.0.0.1:8769');
+}).listen(Number(process.env.PREVIEW_PORT || 8769), '127.0.0.1', function () {
+  console.log(`Card preview: http://127.0.0.1:${this.address().port}`);
 });
