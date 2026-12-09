@@ -1,4 +1,4 @@
-// Home Device Cards v1.1.33 — bundled base and standalone cards.
+// Home Device Cards v1.1.34 — bundled base and standalone cards.
 /* Lucide icon license:
 ISC License
 
