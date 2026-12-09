@@ -3371,12 +3371,13 @@ class HomeRoomCard extends HomeDeviceStandaloneCard {
 }
 if (!customElements.get("home-room-card"))
   customElements.define("home-room-card", HomeRoomCard);
-// A hold commits on release so dragging after a long press still cancels it.
 function bindSocketPower(card, action, setPower) {
   const root = card.shadowRoot;
   const selector = `button[data-action="${action}"]`;
   let press;
+  const holdMs = 500;
   function cancel() {
+    if (press?.timer != null) clearTimeout(press.timer);
     press?.button.removeAttribute("data-holding");
     press = null;
   }
@@ -3387,20 +3388,27 @@ function bindSocketPower(card, action, setPower) {
     const state = card._state(entity)?.state;
     if (state !== "on" && state !== "off") return;
     press = { button, id, entity, state, time: event.timeStamp, x: event.clientX, y: event.clientY, generation: card._generation };
-    if (state === "on") button.setAttribute("data-holding", "");
+    if (state === "on") {
+      button.setAttribute("data-holding", "");
+      press.timer = setTimeout(commit, holdMs);
+    }
   }
   function moved(event) {
     return Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8;
   }
+  function commit() {
+    const { button, entity, state, generation } = press;
+    cancel();
+    if (!card.isConnected || !root.contains(button) || button.disabled || generation !== card._generation ||
+        card._state(entity)?.state !== state) return;
+    setPower(entity, state === "off");
+  }
   function finish(event, id) {
     if (!press || press.id !== id) return;
-    const { button, entity, state, time, generation } = press;
-    const held = event.timeStamp - time >= 500;
-    const dragged = event.type === "pointerup" && moved(event);
-    cancel();
-    if (dragged || !root.contains(button) || button.disabled || generation !== card._generation ||
-        card._state(entity)?.state !== state) return;
-    if ((state === "on") === held) setPower(entity, !held);
+    if (event.type === "pointerup" && moved(event)) return cancel();
+    const held = event.timeStamp - press.time >= holdMs;
+    if ((press.state === "on") === held) commit();
+    else cancel();
   }
   root.addEventListener("pointerdown", event => {
     cancel();

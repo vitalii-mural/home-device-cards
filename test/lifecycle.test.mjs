@@ -943,9 +943,10 @@ test("card-specific controls dispatch through their owning card classes", async 
 });
 
 test("single and grouped socket controls commit only a stationary tap-on or hold-off", async () => {
-  const { registry } = await loadCards();
+  const { registry, timers } = await loadCards();
   for (const tag of ["home-socket-card", "home-sockets-card"]) {
     const card = new (registry.get(tag))();
+    card.isConnected = true;
     const calls = [];
     card._toggleSocket = on => calls.push(on);
     card._toggleOutlet = (_, on) => calls.push(on);
@@ -963,7 +964,15 @@ test("single and grouped socket controls commit only a stationary tap-on or hold
       fire("pointerdown", 0); fire("pointermove", 30, 20); fire("pointerup", 1200);
       fire("pointerdown", 0); fire("pointercancel", 30); fire("pointerup", 40);
       fire("pointerdown", 0); fire("pointerup", 499);
-      fire("pointerdown", 0); fire("pointerup", 500);
+      assert.equal(timers.size, 0);
+      fire("pointerdown", 0);
+      if (state === "on") {
+        const [hold] = timers.values();
+        assert.equal(hold.delay, 500);
+        hold.callback();
+        assert.deepEqual(calls, [true, false]);
+      }
+      fire("pointerup", 900);
     }
     assert.deepEqual(calls, [true, false]);
   }
