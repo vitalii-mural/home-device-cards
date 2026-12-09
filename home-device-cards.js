@@ -3,7 +3,7 @@ const HOME_DEVICE_CARD_STYLE = ":host{display:block;color-scheme:light;--k-bg:#f
 
 const HOME_DEVICE_FEEDBACK_STYLE = `
 .socket-power-button,.outlets-toggle{touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
-.home-power[data-holding]::after{content:"";position:absolute;inset:2px;border:2px solid currentColor;border-radius:50%;pointer-events:none;animation:socket-hold-sweep 1s linear both}
+.home-power[data-holding]::after{content:"";position:absolute;inset:2px;border:2px solid currentColor;border-radius:50%;pointer-events:none;animation:socket-hold-sweep 500ms linear both}
 @keyframes socket-hold-sweep{
   0%{clip-path:polygon(50% 50%,50% 0,50% 0,50% 0,50% 0,50% 0,50% 0)}
   12.5%{clip-path:polygon(50% 50%,50% 0,100% 0,100% 0,100% 0,100% 0,100% 0)}
@@ -3395,7 +3395,7 @@ function bindSocketPower(card, action, setPower) {
   function finish(event, id) {
     if (!press || press.id !== id) return;
     const { button, entity, state, time, generation } = press;
-    const held = event.timeStamp - time >= 1000;
+    const held = event.timeStamp - time >= 500;
     const dragged = event.type === "pointerup" && moved(event);
     cancel();
     if (dragged || !root.contains(button) || button.disabled || generation !== card._generation ||

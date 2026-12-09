@@ -22,7 +22,7 @@ function bindSocketPower(card, action, setPower) {
   function finish(event, id) {
     if (!press || press.id !== id) return;
     const { button, entity, state, time, generation } = press;
-    const held = event.timeStamp - time >= 1000;
+    const held = event.timeStamp - time >= 500;
     const dragged = event.type === "pointerup" && moved(event);
     cancel();
     if (dragged || !root.contains(button) || button.disabled || generation !== card._generation ||

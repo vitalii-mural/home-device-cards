@@ -962,8 +962,8 @@ test("single and grouped socket controls commit only a stationary tap-on or hold
     for (state of ["off", "on"]) {
       fire("pointerdown", 0); fire("pointermove", 30, 20); fire("pointerup", 1200);
       fire("pointerdown", 0); fire("pointercancel", 30); fire("pointerup", 40);
-      fire("pointerdown", 0); fire("pointerup", 50);
-      fire("pointerdown", 0); fire("pointerup", 1000);
+      fire("pointerdown", 0); fire("pointerup", 499);
+      fire("pointerdown", 0); fire("pointerup", 500);
     }
     assert.deepEqual(calls, [true, false]);
   }
