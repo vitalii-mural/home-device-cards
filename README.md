@@ -154,11 +154,12 @@ remote_entity: remote.example_tv
 media_player_entity: media_player.example_tv
 ```
 
-For the boiler, Midea Local Memo U and sterilization switches are detected
+For the boiler, Midea Local heating, keep-warm, Memo U and sterilization entities are detected
 automatically when they share the selected water heater's Midea Local device
 entry. The card also uses that device's remaining-heating-time sensor when the
-water heater does not expose `heating_time_remaining`. Manual feature bindings
-remain available under **Додаткові налаштування**. Detection uses Home
+water heater does not expose `heating_time_remaining`. The visual editor exposes
+all bindings directly, including `heating_entity`, `keep_warm_entity` and
+`heating_time_entity` for a single duration sensor. Detection uses Home
 Assistant entity-registry identity; it does not infer entities from names or
 entity IDs, and does not auto-map Mega Water.
 

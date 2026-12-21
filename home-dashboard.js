@@ -158,16 +158,24 @@ class HomeDashboard extends HTMLElement {
   _setHidden(selector,hidden,root=this.shadowRoot) { const el=root.querySelector(selector),value=!!hidden; if(el&&el.hidden!==value)el.hidden=value; }
   _moreButton(entity, label) { return `<button class="flat-button wide-button" data-action="more" data-entity="${this._escape(entity)}" ${this._disabled(!this._state(entity),entity)}>${this._escape(label)}</button>`; }
 
-  _boiler() {
-    const c = this._config, state = this._state(c.boiler_entity), a = state?.attributes || {};
-    const available = this._available(c.boiler_entity), on = available && state.state !== 'off', heating = on && (a.hvac_action === 'heating' || a.heating === true);
-    const current = this._number(a.current_temperature), pendingTarget=this._pendingTargets.get(c.boiler_entity), target = pendingTarget?.temperature??this._number(a.temperature);
-    const min = this._number(a.min_temp) ?? 30;
-    const progress = current !== null && target !== null && target > min ? Math.min(100, Math.max(0, (current - min) / (target - min) * 100)) : 0;
+  _boilerCycle(a, on) {
+    const c = this._config;
+    const heating = on && (a.hvac_action === 'heating' || a.heating === true);
+    const keepWarm = a.hvac_action === 'idle' || a.keep_warm === true;
     const h = this._value(c.boiler_hours), m = this._value(c.boiler_minutes);
     const remaining = c.boiler_entity?.startsWith('water_heater.') ? this._number(a.heating_time_remaining) : h !== null && m !== null && h >= 0 && m >= 0 ? h * 60 + m : null;
     const time = remaining !== null && remaining > 0 ? `${remaining >= 60 ? Math.floor(remaining / 60) + ' год ' : ''}${remaining % 60} хв` : '';
-    const status = !state ? 'Не підключено' : !available ? 'Недоступний' : !on ? 'Вимкнено' : heating ? 'Нагрівання' : (a.hvac_action === 'idle' || a.keep_warm === true) ? 'Підтримання температури' : 'Увімкнено';
+    return { heating, keepWarm, time };
+  }
+
+  _boiler() {
+    const c = this._config, state = this._state(c.boiler_entity), a = state?.attributes || {};
+    const available = this._available(c.boiler_entity), on = available && state.state !== 'off';
+    const { heating, keepWarm, time } = this._boilerCycle(a, on);
+    const current = this._number(a.current_temperature), pendingTarget=this._pendingTargets.get(c.boiler_entity), target = pendingTarget?.temperature??this._number(a.temperature);
+    const min = this._number(a.min_temp) ?? 30;
+    const progress = current !== null && target !== null && target > min ? Math.min(100, Math.max(0, (current - min) / (target - min) * 100)) : 0;
+    const status = !state ? 'Не підключено' : !available ? 'Недоступний' : !on ? 'Вимкнено' : heating ? 'Нагрівання' : keepWarm ? 'Підтримання температури' : 'Увімкнено';
     const features = [[c.memo_entity, 'Memo U'], [c.mega_entity, 'Mega Water'], [c.sterilization_entity, 'Стерилізація']].map(([id,label]) =>
       `<button class="feature" data-action="feature" data-entity="${this._escape(id)}" aria-pressed="${this._state(id)?.state === 'on'}" aria-label="${label}${!this._state(id) ? ': не підключено' : ''}" title="${!this._state(id) ? 'Сутність не підключена' : label}" ${this._disabled(!this._available(id),id)}>${label}</button>`).join('');
     return `<article class="panel" aria-label="Бойлер" data-live-panel="boiler"><div class="panel-top"><div class="heading"><span class="device-icon warm">${this._icon('water-boiler')}</span><div><h2>Гаряча вода</h2><span class="secondary ${heating ? 'heating' : ''}" data-live="boiler-status">${status}</span></div></div><button class="icon-button ${on ? 'active-warm' : ''}" data-action="boiler-power" aria-label="${on ? 'Вимкнути' : 'Увімкнути'} бойлер" aria-pressed="${on}" ${this._disabled(!available,c.boiler_entity)}>${this._icon('power')}</button></div>
@@ -272,12 +280,10 @@ class HomeDashboard extends HTMLElement {
     if(!panel)return;
     const id=this._config.boiler_entity,state=this._state(id),a=state?.attributes||{},available=this._available(id),on=available&&state.state!=='off';
     const pending=this._pendingTargets.get(id),target=pending?.temperature??this._number(a.temperature),current=this._number(a.current_temperature);
-    const min=this._number(a.min_temp)??30,max=this._number(a.max_temp)??80,heating=on&&(a.hvac_action==='heating'||a.heating===true);
+    const min=this._number(a.min_temp)??30,max=this._number(a.max_temp)??80;
+    const { heating, keepWarm, time } = this._boilerCycle(a, on);
     const progress=current!==null&&target!==null&&target>min?Math.min(100,Math.max(0,(current-min)/(target-min)*100)):0;
-    const h=this._value(this._config.boiler_hours),m=this._value(this._config.boiler_minutes);
-    const remaining=id?.startsWith('water_heater.')?this._number(a.heating_time_remaining):h!==null&&m!==null&&h>=0&&m>=0?h*60+m:null;
-    const time=remaining!==null&&remaining>0?`${remaining>=60?Math.floor(remaining/60)+' год ':''}${remaining%60} хв`:'';
-    const status=!state?'Не підключено':!available?'Недоступний':!on?'Вимкнено':heating?'Нагрівання':(a.hvac_action==='idle'||a.keep_warm===true)?'Підтримання температури':'Увімкнено';
+    const status=!state?'Не підключено':!available?'Недоступний':!on?'Вимкнено':heating?'Нагрівання':keepWarm?'Підтримання температури':'Увімкнено';
     this._setText('[data-live="boiler-status"]',status,panel);
     panel.querySelector('[data-live="boiler-status"]')?.classList.toggle('heating',heating);
     this._setText('[data-live="boiler-current"]',available?this._format(current):'—',panel);

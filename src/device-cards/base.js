@@ -49,8 +49,6 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
           ? { text: {} }
           : { entity: { domain: type.split(",") } },
     });
-    const primaryFields = kind === "boiler" ? field.slice(0, 1) : field;
-    const advancedFields = kind === "boiler" ? field.slice(1) : [];
     return {
       schema: [
         ...(["battery", "weather"].includes(kind)
@@ -62,19 +60,7 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
                 context: { entity: context },
               },
             ]),
-        ...primaryFields.map(fieldSchema),
-        ...(advancedFields.length
-          ? [
-              {
-                type: "expandable",
-                name: "advanced",
-                title: "Додаткові налаштування",
-                expanded: false,
-                flatten: true,
-                schema: advancedFields.map(fieldSchema),
-              },
-            ]
-          : []),
+        ...field.map(fieldSchema),
       ],
       computeLabel: (schema) =>
         schema.name === "title"

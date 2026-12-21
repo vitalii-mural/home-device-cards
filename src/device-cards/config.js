@@ -1,6 +1,9 @@
 const HOME_DEVICE_CARD_DEFAULTS = {
   boiler: {
     boiler_entity: null,
+    heating_entity: null,
+    keep_warm_entity: null,
+    heating_time_entity: null,
     boiler_hours: null,
     boiler_minutes: null,
     memo_entity: null,
@@ -127,11 +130,14 @@ const HOME_DEVICE_CARD_DEFAULTS = {
 const HOME_DEVICE_CARD_FIELDS = {
   boiler: [
     ['boiler_entity', 'Бойлер', 'water_heater,climate'],
+    ['heating_entity', 'ТЕН · стан нагрівання', 'binary_sensor'],
+    ['keep_warm_entity', 'Підтримання температури', 'binary_sensor'],
+    ['heating_time_entity', 'Час до нагрівання', 'sensor'],
     ['memo_entity', 'Memo U', 'switch'],
     ['mega_entity', 'Mega Water', 'switch'],
     ['sterilization_entity', 'Стерилізація', 'switch'],
-    ['boiler_hours', 'Години до завершення', 'sensor'],
-    ['boiler_minutes', 'Хвилини до завершення', 'sensor'],
+    ['boiler_hours', 'Години · для двох окремих датчиків', 'sensor'],
+    ['boiler_minutes', 'Хвилини · для двох окремих датчиків', 'sensor'],
   ],
   air: [
     ['air_entity', 'Кондиціонер', 'climate'],

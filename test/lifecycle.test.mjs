@@ -502,18 +502,18 @@ test("sensor cards expose explicit state, battery, LQI, and vibration bindings",
   }
 });
 
-test("boiler editor keeps the Midea water heater primary and manual bindings advanced", async () => {
+test("boiler editor exposes sensor and switch selectors directly", async () => {
   const { registry } = await loadCards();
   const schema = registry.get("home-boiler-card").getConfigForm().schema;
   assert.equal(schema.find((field) => field.name === "boiler_entity").required, true);
-  const advanced = schema.find((field) => field.type === "expandable");
-  assert.equal(advanced.name, "advanced");
-  assert.equal(advanced.flatten, true);
-  assert.equal(advanced.expanded, false);
-  assert.deepEqual(
-    Array.from(advanced.schema, (field) => field.name),
-    ["memo_entity", "mega_entity", "sterilization_entity", "boiler_hours", "boiler_minutes"],
-  );
+  for (const [domain, names] of Object.entries({
+    binary_sensor: ["heating_entity", "keep_warm_entity"],
+    sensor: ["heating_time_entity", "boiler_hours", "boiler_minutes"],
+    switch: ["memo_entity", "mega_entity", "sterilization_entity"],
+  })) {
+    for (const name of names)
+      assert.equal(schema.find(field => field.name === name).selector.entity.domain[0], domain);
+  }
 });
 
 test("Midea Local features resolve by exact registry identity and explicit bindings win", async () => {
@@ -546,6 +546,8 @@ test("Midea Local features resolve by exact registry identity and explicit bindi
     entry("switch.memo", "_memory"),
     entry("switch.sterilization", "_sterilization"),
     entry("sensor.heating_time", "_heating_time_remaining"),
+    entry("binary_sensor.element", "_heating"),
+    entry("binary_sensor.keep_warm", "_keep_warm"),
     entry("switch.other_device", "_memory", { device_id: "device-2" }),
     entry("switch.other_entry", "_sterilization", { config_entry_id: "entry-2" }),
     entry("switch.disabled", "_memory", { disabled_by: "user" }),
@@ -579,6 +581,8 @@ test("Midea Local features resolve by exact registry identity and explicit bindi
   await new Promise(setImmediate);
   assert.equal(registryCalls, 1);
   assert.deepEqual(JSON.parse(JSON.stringify(card._autoEntities)), {
+    heating_entity: "binary_sensor.element",
+    keep_warm_entity: "binary_sensor.keep_warm",
     sterilization_entity: "switch.sterilization",
   });
   assert.equal(card._autoHeatingTimeSensor, "sensor.heating_time");
@@ -845,7 +849,7 @@ test("configured live-card markup matches pre-refactor characterization", async 
       field.type === "expandable" ? field.schema : [field],
     );
     for (const field of formFields) {
-      if (tag === "home-boiler-card" && ["boiler_hours", "boiler_minutes"].includes(field.name)) continue;
+      if (tag === "home-boiler-card" && ["boiler_hours", "boiler_minutes", "heating_time_entity"].includes(field.name)) continue;
       const domain = field.selector?.entity?.domain?.[0];
       if (!domain) continue;
       const id = `${domain}.${field.name}`;

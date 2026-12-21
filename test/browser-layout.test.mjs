@@ -1053,6 +1053,49 @@ test("desktop and narrow cards follow their own container width", async () => {
   }
 });
 
+test("boiler follows separate heating, duration and keep-warm sensors", async () => {
+  const page = await openFixture(360);
+  try {
+    await page.evaluate(() => {
+      const { cards, hass, refresh } = window.fixture;
+      Object.assign(hass.states, {
+        "water_heater.midea": { state: "on", attributes: { current_temperature: 53, temperature: 55 } },
+        "binary_sensor.element": { state: "on", attributes: {} },
+        "binary_sensor.warm": { state: "off", attributes: {} },
+        "sensor.remaining": { state: "7", attributes: { unit_of_measurement: "min" } },
+      });
+      cards[0].setConfig({
+        boiler_entity: "water_heater.midea",
+        heating_entity: "binary_sensor.element",
+        keep_warm_entity: "binary_sensor.warm",
+        heating_time_entity: "sensor.remaining",
+      });
+      refresh();
+    });
+    const status = page.locator('[data-live="boiler-status"]');
+    const time = page.locator('[data-live="boiler-time"]');
+    assert.equal(await status.innerText(), "Нагрівання");
+    assert.equal(await time.isVisible(), true);
+    assert.match(await time.innerText(), /7 хв/);
+    await page.evaluate(() => {
+      const { hass, refresh } = window.fixture;
+      hass.states["sensor.remaining"].state = "6";
+      refresh();
+    });
+    assert.match(await time.innerText(), /6 хв/);
+    await page.evaluate(() => {
+      const { hass, refresh } = window.fixture;
+      hass.states["binary_sensor.element"].state = "off";
+      hass.states["binary_sensor.warm"].state = "on";
+      refresh();
+    });
+    assert.equal(await time.isHidden(), true);
+    assert.equal(await status.innerText(), "Підтримання температури");
+  } finally {
+    await page.close();
+  }
+});
+
 test("standalone boiler uses natural panel height at phone and desktop widths", async () => {
   for (const width of [360, 480, 900]) {
     const page = await openFixture(width, 1500, {

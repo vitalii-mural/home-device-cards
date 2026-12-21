@@ -205,16 +205,24 @@ class HomeDashboard extends HTMLElement {
   _setHidden(selector,hidden,root=this.shadowRoot) { const el=root.querySelector(selector),value=!!hidden; if(el&&el.hidden!==value)el.hidden=value; }
   _moreButton(entity, label) { return `<button class="flat-button wide-button" data-action="more" data-entity="${this._escape(entity)}" ${this._disabled(!this._state(entity),entity)}>${this._escape(label)}</button>`; }
 
-  _boiler() {
-    const c = this._config, state = this._state(c.boiler_entity), a = state?.attributes || {};
-    const available = this._available(c.boiler_entity), on = available && state.state !== 'off', heating = on && (a.hvac_action === 'heating' || a.heating === true);
-    const current = this._number(a.current_temperature), pendingTarget=this._pendingTargets.get(c.boiler_entity), target = pendingTarget?.temperature??this._number(a.temperature);
-    const min = this._number(a.min_temp) ?? 30;
-    const progress = current !== null && target !== null && target > min ? Math.min(100, Math.max(0, (current - min) / (target - min) * 100)) : 0;
+  _boilerCycle(a, on) {
+    const c = this._config;
+    const heating = on && (a.hvac_action === 'heating' || a.heating === true);
+    const keepWarm = a.hvac_action === 'idle' || a.keep_warm === true;
     const h = this._value(c.boiler_hours), m = this._value(c.boiler_minutes);
     const remaining = c.boiler_entity?.startsWith('water_heater.') ? this._number(a.heating_time_remaining) : h !== null && m !== null && h >= 0 && m >= 0 ? h * 60 + m : null;
     const time = remaining !== null && remaining > 0 ? `${remaining >= 60 ? Math.floor(remaining / 60) + ' год ' : ''}${remaining % 60} хв` : '';
-    const status = !state ? 'Не підключено' : !available ? 'Недоступний' : !on ? 'Вимкнено' : heating ? 'Нагрівання' : (a.hvac_action === 'idle' || a.keep_warm === true) ? 'Підтримання температури' : 'Увімкнено';
+    return { heating, keepWarm, time };
+  }
+
+  _boiler() {
+    const c = this._config, state = this._state(c.boiler_entity), a = state?.attributes || {};
+    const available = this._available(c.boiler_entity), on = available && state.state !== 'off';
+    const { heating, keepWarm, time } = this._boilerCycle(a, on);
+    const current = this._number(a.current_temperature), pendingTarget=this._pendingTargets.get(c.boiler_entity), target = pendingTarget?.temperature??this._number(a.temperature);
+    const min = this._number(a.min_temp) ?? 30;
+    const progress = current !== null && target !== null && target > min ? Math.min(100, Math.max(0, (current - min) / (target - min) * 100)) : 0;
+    const status = !state ? 'Не підключено' : !available ? 'Недоступний' : !on ? 'Вимкнено' : heating ? 'Нагрівання' : keepWarm ? 'Підтримання температури' : 'Увімкнено';
     const features = [[c.memo_entity, 'Memo U'], [c.mega_entity, 'Mega Water'], [c.sterilization_entity, 'Стерилізація']].map(([id,label]) =>
       `<button class="feature" data-action="feature" data-entity="${this._escape(id)}" aria-pressed="${this._state(id)?.state === 'on'}" aria-label="${label}${!this._state(id) ? ': не підключено' : ''}" title="${!this._state(id) ? 'Сутність не підключена' : label}" ${this._disabled(!this._available(id),id)}>${label}</button>`).join('');
     return `<article class="panel" aria-label="Бойлер" data-live-panel="boiler"><div class="panel-top"><div class="heading"><span class="device-icon warm">${this._icon('water-boiler')}</span><div><h2>Гаряча вода</h2><span class="secondary ${heating ? 'heating' : ''}" data-live="boiler-status">${status}</span></div></div><button class="icon-button ${on ? 'active-warm' : ''}" data-action="boiler-power" aria-label="${on ? 'Вимкнути' : 'Увімкнути'} бойлер" aria-pressed="${on}" ${this._disabled(!available,c.boiler_entity)}>${this._icon('power')}</button></div>
@@ -319,12 +327,10 @@ class HomeDashboard extends HTMLElement {
     if(!panel)return;
     const id=this._config.boiler_entity,state=this._state(id),a=state?.attributes||{},available=this._available(id),on=available&&state.state!=='off';
     const pending=this._pendingTargets.get(id),target=pending?.temperature??this._number(a.temperature),current=this._number(a.current_temperature);
-    const min=this._number(a.min_temp)??30,max=this._number(a.max_temp)??80,heating=on&&(a.hvac_action==='heating'||a.heating===true);
+    const min=this._number(a.min_temp)??30,max=this._number(a.max_temp)??80;
+    const { heating, keepWarm, time } = this._boilerCycle(a, on);
     const progress=current!==null&&target!==null&&target>min?Math.min(100,Math.max(0,(current-min)/(target-min)*100)):0;
-    const h=this._value(this._config.boiler_hours),m=this._value(this._config.boiler_minutes);
-    const remaining=id?.startsWith('water_heater.')?this._number(a.heating_time_remaining):h!==null&&m!==null&&h>=0&&m>=0?h*60+m:null;
-    const time=remaining!==null&&remaining>0?`${remaining>=60?Math.floor(remaining/60)+' год ':''}${remaining%60} хв`:'';
-    const status=!state?'Не підключено':!available?'Недоступний':!on?'Вимкнено':heating?'Нагрівання':(a.hvac_action==='idle'||a.keep_warm===true)?'Підтримання температури':'Увімкнено';
+    const status=!state?'Не підключено':!available?'Недоступний':!on?'Вимкнено':heating?'Нагрівання':keepWarm?'Підтримання температури':'Увімкнено';
     this._setText('[data-live="boiler-status"]',status,panel);
     panel.querySelector('[data-live="boiler-status"]')?.classList.toggle('heating',heating);
     this._setText('[data-live="boiler-current"]',available?this._format(current):'—',panel);
@@ -951,6 +957,9 @@ const HOME_AIR_SWING_ASSETS=["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=
 const HOME_DEVICE_CARD_DEFAULTS = {
   boiler: {
     boiler_entity: null,
+    heating_entity: null,
+    keep_warm_entity: null,
+    heating_time_entity: null,
     boiler_hours: null,
     boiler_minutes: null,
     memo_entity: null,
@@ -1077,11 +1086,14 @@ const HOME_DEVICE_CARD_DEFAULTS = {
 const HOME_DEVICE_CARD_FIELDS = {
   boiler: [
     ['boiler_entity', 'Бойлер', 'water_heater,climate'],
+    ['heating_entity', 'ТЕН · стан нагрівання', 'binary_sensor'],
+    ['keep_warm_entity', 'Підтримання температури', 'binary_sensor'],
+    ['heating_time_entity', 'Час до нагрівання', 'sensor'],
     ['memo_entity', 'Memo U', 'switch'],
     ['mega_entity', 'Mega Water', 'switch'],
     ['sterilization_entity', 'Стерилізація', 'switch'],
-    ['boiler_hours', 'Години до завершення', 'sensor'],
-    ['boiler_minutes', 'Хвилини до завершення', 'sensor'],
+    ['boiler_hours', 'Години · для двох окремих датчиків', 'sensor'],
+    ['boiler_minutes', 'Хвилини · для двох окремих датчиків', 'sensor'],
   ],
   air: [
     ['air_entity', 'Кондиціонер', 'climate'],
@@ -1267,8 +1279,6 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
           ? { text: {} }
           : { entity: { domain: type.split(",") } },
     });
-    const primaryFields = kind === "boiler" ? field.slice(0, 1) : field;
-    const advancedFields = kind === "boiler" ? field.slice(1) : [];
     return {
       schema: [
         ...(["battery", "weather"].includes(kind)
@@ -1280,19 +1290,7 @@ class HomeDeviceStandaloneCard extends HOME_DEVICE_BASE {
                 context: { entity: context },
               },
             ]),
-        ...primaryFields.map(fieldSchema),
-        ...(advancedFields.length
-          ? [
-              {
-                type: "expandable",
-                name: "advanced",
-                title: "Додаткові налаштування",
-                expanded: false,
-                flatten: true,
-                schema: advancedFields.map(fieldSchema),
-              },
-            ]
-          : []),
+        ...field.map(fieldSchema),
       ],
       computeLabel: (schema) =>
         schema.name === "title"
@@ -1754,6 +1752,8 @@ class HomeNamedSensorListCard extends HomeDeviceStandaloneCard {
 }
 const HOME_MIDEA_ENTITY_REGISTRIES = new WeakMap();
 const HOME_MIDEA_FEATURES = {
+  heating_entity: ["binary_sensor", "_heating"],
+  keep_warm_entity: ["binary_sensor", "_keep_warm"],
   memo_entity: ["switch", "_memory"],
   sterilization_entity: ["switch", "_sterilization"],
 };
@@ -1936,7 +1936,7 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
       }
     }
     const timeSensor =
-      this._config.boiler_hours || this._config.boiler_minutes
+      this._config.heating_time_entity || this._config.boiler_hours || this._config.boiler_minutes
         ? null
         : matches("sensor", "_heating_time_remaining");
     this._applyAutoEntities(resolved, timeSensor, token);
@@ -1965,13 +1965,19 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
   }
 
   _heatingMinutes(attributes) {
+    if (this._config.heating_time_entity)
+      return this._sensorMinutes(this._config.heating_time_entity);
     const attributeMinutes = this._number(attributes.heating_time_remaining);
     if (attributeMinutes !== null) return attributeMinutes;
     const hours = this._value(this._config.boiler_hours);
     const minutes = this._value(this._config.boiler_minutes);
     if (hours !== null && minutes !== null && hours >= 0 && minutes >= 0)
       return hours * 60 + minutes;
-    const sensor = this._state(this._autoHeatingTimeSensor);
+    return this._sensorMinutes(this._autoHeatingTimeSensor);
+  }
+
+  _sensorMinutes(entity) {
+    const sensor = this._state(entity);
     const value = this._number(sensor?.state);
     if (value === null) return null;
     const unit = String(sensor.attributes?.unit_of_measurement || "").toLowerCase();
@@ -1987,6 +1993,18 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
     const minutes = totalMinutes % 60;
     return `${hours ? hours + " год " : ""}${minutes} хв`;
   }
+
+  _boilerCycle(attributes, on) {
+    const heater = this._state(this._featureEntity("heating_entity"))?.state;
+    const warm = this._state(this._featureEntity("keep_warm_entity"))?.state;
+    const heating = on && (heater === "on" ||
+      (heater !== "off" && (attributes.hvac_action === "heating" || attributes.heating === true)));
+    const keepWarm = warm === "on" ||
+      (warm !== "off" && (attributes.hvac_action === "idle" || attributes.keep_warm === true));
+    const time = this._formatHeatingTime(this._heatingMinutes(attributes));
+    return { heating, keepWarm, time };
+  }
+
   static get cardType() {
     return "boiler";
   }
@@ -2008,8 +2026,7 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
       a = state?.attributes || {};
     const available = this._available(c.boiler_entity),
       on = available && state.state !== "off",
-      heating =
-        on && (a.hvac_action === "heating" || a.heating === true);
+      { heating, keepWarm, time } = this._boilerCycle(a, on);
     const current = this._number(a.current_temperature),
       pendingTarget = this._pendingTargets.get(c.boiler_entity),
       target = pendingTarget?.temperature ?? this._number(a.temperature),
@@ -2018,8 +2035,6 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
       current !== null && target !== null && target > min
         ? Math.min(100, Math.max(0, ((current - min) / (target - min)) * 100))
         : 0;
-    const remaining = this._heatingMinutes(a),
-      time = this._formatHeatingTime(remaining);
     const status = !state
       ? "Не підключено"
       : !available
@@ -2028,7 +2043,7 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
           ? "Вимкнено"
           : heating
             ? "Нагрівання"
-            : a.hvac_action === "idle" || a.keep_warm === true
+            : keepWarm
               ? "Підтримання температури"
               : "Увімкнено";
 
@@ -2065,19 +2080,7 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
     super._updateBoiler();
     const panel = this.shadowRoot.querySelector('[data-live-panel="boiler"]');
     if (!panel) return;
-    const boiler = this._state(this._config.boiler_entity),
-      attributes = boiler?.attributes || {},
-      heating =
-        this._available(this._config.boiler_entity) &&
-        boiler.state !== "off" &&
-        (attributes.hvac_action === "heating" || attributes.heating === true),
-      time = this._formatHeatingTime(this._heatingMinutes(attributes));
-    this._setHidden('[data-live="boiler-time"]', !heating || !time, panel);
-    this._setText(
-      '[data-live="boiler-time"] span',
-      time ? `До нагрівання · ${time}` : "",
-      panel,
-    );
+    const boiler = this._state(this._config.boiler_entity);
     if (!this._available(this._config.boiler_entity))
       this._setText('[data-live="boiler-target"]', "—", panel);
     this._setHidden(
@@ -2151,15 +2154,7 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
     }
   }
   _updateCardDynamic({ all, has, serviceEntity }) {
-    const sources = [
-      this._config.boiler_entity,
-      this._config.boiler_hours,
-      this._config.boiler_minutes,
-      this._featureEntity("memo_entity"),
-      this._featureEntity("mega_entity"),
-      this._featureEntity("sterilization_entity"),
-      this._autoHeatingTimeSensor,
-    ];
+    const sources = this._entityIds();
     if (all || sources.some(has) || sources.includes(serviceEntity))
       this._updateBoiler();
     return { temperatureFeedback: true };
