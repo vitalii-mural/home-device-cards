@@ -170,7 +170,7 @@ async function mountSockets(page) {
 }
 
 test('socket list shows converted readings, opens history and waits for each relay confirmation', async () => {
-  const page = await openFixture(390);
+  const page = await openFixture(900);
   try {
     const card = await mountSockets(page);
     const first = card.locator('.outlets-row').nth(0), second = card.locator('.outlets-row').nth(1);
@@ -211,6 +211,52 @@ test('socket list shows converted readings, opens history and waits for each rel
   } finally { await page.close(); }
 });
 
+test('mobile socket list uses two columns and cancels a moving press', async () => {
+  const page = await openFixture(390);
+  try {
+    const card = await mountSockets(page);
+    await card.evaluate(el => {
+      const sockets = ['Холодильник', 'Бойлер', 'Пралка', 'Ялинка'].map((name, i) => {
+        const id = 'switch.test_' + i;
+        window.socketHass.states[id] = { state: i < 2 ? 'on' : 'off', attributes: {} };
+        return { name, switch_entity: id, power_entity: 'sensor.outlet_power' };
+      });
+      el.setConfig({ sockets });
+      el.hass = { ...window.socketHass };
+    });
+    for (const width of [320, 390, 600]) {
+      await page.setViewportSize({ width, height: 900 });
+      const tiles = await card.locator('.outlets-row').evaluateAll(rows => rows.map(row => ({
+        top: row.offsetTop, left: row.offsetLeft,
+        fits: row.scrollWidth <= row.clientWidth,
+        power: row.querySelector('.outlets-power').offsetWidth > 0,
+        metrics: row.querySelector('.outlets-metrics').offsetWidth > 0,
+      })));
+      assert.equal(new Set(tiles.map(tile => tile.top)).size, 2);
+      assert.equal(new Set(tiles.map(tile => tile.left)).size, 2);
+      assert.ok(tiles.every(tile => tile.fits && !tile.metrics));
+      assert.deepEqual(tiles.map(tile => tile.power), [true, true, false, false]);
+    }
+    const buttons = card.locator('.outlets-toggle');
+    await buttons.first().scrollIntoViewIfNeeded();
+    const box = await buttons.first().boundingBox();
+    await page.mouse.move(box.x + 22, box.y + 22);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 22, box.y + 36);
+    await page.mouse.up();
+    await buttons.first().click();
+    assert.deepEqual(await page.evaluate(() => window.socketCalls), []);
+    await buttons.first().click({ delay: 550 });
+    await buttons.nth(2).click();
+    assert.deepEqual(await page.evaluate(() => window.socketCalls), [
+      ['switch', 'turn_off', { entity_id: 'switch.test_0' }],
+      ['switch', 'turn_on', { entity_id: 'switch.test_2' }],
+    ]);
+    assert.equal(await card.locator('.outlets-state').first().isVisible(), false);
+    assert.equal(await card.locator('.outlets-status').first().isVisible(), true);
+  } finally { await page.close(); }
+});
+
 test('socket list ignores stale failures and clears an unconfirmed command after timeout', async () => {
   const page = await openFixture(390);
   try {
@@ -231,6 +277,9 @@ test('socket list ignores stale failures and clears an unconfirmed command after
     await card.locator('.outlets-toggle').first().click({ delay: 550 });
     await page.clock.fastForward(15001);
     assert.match(await card.locator('[data-live="error"]').innerText(), /15 секунд/);
+    const grid = await card.locator('.outlets-card').boundingBox();
+    const alert = await card.locator('[data-live="error"]').boundingBox();
+    assert.ok(alert.y >= grid.y + grid.height);
     assert.equal(await card.locator('.outlets-toggle').first().isEnabled(), true);
     await page.evaluate(() => { window.socketHass.callService = async () => { throw new Error('Fixture rejection'); }; });
     await card.locator('.outlets-toggle').first().click({ delay: 550 });

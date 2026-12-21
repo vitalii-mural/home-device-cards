@@ -1,3 +1,7 @@
+## 1.1.38
+
+- Arrange the socket list in two columns on screens up to 600 px wide. Show each outlet's state and power while on. Keep the full desktop readings and existing tap and hold controls.
+
 ## 1.1.37
 
 - Simplify the mobile room list with text-only room names, 18 px temperatures and smaller, muted humidity readings. Desktop and leak sensor layouts are unchanged.
