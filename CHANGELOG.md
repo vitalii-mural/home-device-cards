@@ -1,3 +1,8 @@
+## 1.1.36
+
+- Show rooms and leak sensors in compact columns on screens up to 600 px wide. Highlight the affected sensor when water is detected. Desktop layouts stay unchanged.
+- Use explicit boiler sensor bindings and Home Assistant switch names for up to three modes. If you relied on automatic Midea detection, select your sensors and switches in the card editor after updating.
+
 ## 1.1.35
 
 - Show sensor selectors directly in the boiler card editor. Detect Midea heating and keep-warm sensors automatically and restore the remaining heating time during active heating.

@@ -677,7 +677,10 @@ test("leak list renders dynamic statuses and opens the selected sensor history",
     assert.equal(await card.locator(".sensor-list").evaluate(panel => panel.scrollWidth <= panel.clientWidth), true);
     const water = card.getByRole("button", { name: /^Біля пральної машини/ });
     assert.equal(await water.getAttribute("data-state"), "active");
-    await water.click();
+    const wetRow = rows.nth(1);
+    const alertBackground = await wetRow.evaluate(row => getComputedStyle(row).backgroundColor);
+    const nameBox = await wetRow.locator(".sensor-list-name span").boundingBox();
+    await page.mouse.click(nameBox.x + nameBox.width / 2, nameBox.y + nameBox.height / 2);
     assert.equal(await page.evaluate(() => window.leakHistoryEntity), "binary_sensor.test_wet");
     await card.evaluate(element => {
       const { hass } = window.fixture;
@@ -686,6 +689,9 @@ test("leak list renders dynamic statuses and opens the selected sensor history",
     });
     assert.equal(await water.innerText(), "Сухо");
     assert.equal(await water.getAttribute("data-state"), "normal");
+    assert.notEqual(await wetRow.evaluate(row => getComputedStyle(row).backgroundColor), alertBackground);
+    await page.setViewportSize({ width: 900, height: 1200 });
+    await water.click();
   } finally {
     await page.close();
   }
@@ -816,43 +822,44 @@ test("native sensor list editor summarizes rows without saving editor-only label
 });
 
 
-test("sensor list headers align and separate from the first row at phone widths", async () => {
+test("sensor lists fit three columns on phones and keep desktop rows in narrow panels", async () => {
   const page = await openFixture(320);
   try {
     await page.evaluate(() => {
       const climate = document.createElement("home-rooms-card");
-      climate.setConfig({ rooms: [{ name: "Спальня", temperature_entity: "sensor.example_12", humidity_entity: "sensor.example_13" }] });
+      climate.setConfig({ rooms: ["Спальня", "Кухня", "Балкон"].map(name => ({
+        name, temperature_entity: "sensor.example_12", humidity_entity: "sensor.example_13",
+      })) });
       const leaks = document.createElement("home-leak-list-card");
-      leaks.setConfig({ sensors: [{ name: "Біля пралки", entity: "binary_sensor.example_51" }] });
+      leaks.setConfig({ sensors: ["Туалет", "Ванна", "Пралка"].map(name => ({
+        name, entity: "binary_sensor.example_51",
+      })) });
+      climate.style.maxWidth = leaks.style.maxWidth = "360px";
       climate.hass = leaks.hass = window.fixture.hass;
       document.querySelector("main").prepend(climate, leaks);
     });
-    for (const width of [320, 390]) {
+    for (const width of [320, 390, 900]) {
       await page.setViewportSize({ width, height: 1500 });
       const bounds = await page.locator("home-rooms-card .sensor-list, home-leak-list-card .sensor-list").evaluateAll(panels =>
         panels.map(panel => {
-          const header = panel.querySelector(".sensor-list-heading");
-          const title = header.querySelector(".sensor-list-title");
-          const row = panel.querySelector("[role=listitem]");
-          const rect = element => element.getBoundingClientRect();
-          const headerBox = rect(header);
+          const items = [...panel.querySelectorAll("[role=listitem]")];
           return {
-            height: headerBox.height,
-            border: getComputedStyle(header).borderBottomWidth,
-            titleLeft: rect(title).left - headerBox.left,
-            nameLeft: rect(row.firstElementChild).left - headerBox.left,
-            rowHeight: rect(row).height,
-            headerIconHeight: rect(title.firstElementChild).height,
-            titleFillsRow: rect(title).right === headerBox.right,
-            onlyTitle: header.childElementCount === 1,
-            fits: panel.scrollWidth <= panel.clientWidth,
+            rows: new Set(items.map(item => item.offsetTop)).size,
+            height: panel.offsetHeight,
+            fits: [panel, ...items, ...panel.querySelectorAll("button")].every(el => el.scrollWidth <= el.clientWidth),
+            header: panel.querySelector(".sensor-list-heading").offsetHeight,
           };
         }));
       assert.equal(bounds.length, 2);
-      assert.deepEqual(bounds[0], bounds[1]);
-      assert.equal(bounds[0].border, "1px");
-      assert.equal(bounds[0].titleLeft, bounds[0].nameLeft);
-      assert.ok(bounds[0].titleFillsRow && bounds[0].onlyTitle && bounds[0].fits);
+      assert.equal(bounds[0].header, bounds[1].header);
+      for (const panel of bounds) {
+        assert.equal(panel.rows, width === 900 ? 3 : 1);
+        assert.ok(panel.fits);
+      }
+      if (width !== 900) {
+        assert.ok(bounds[0].height <= 145);
+        assert.ok(bounds[1].height <= 105);
+      }
     }
   } finally {
     await page.close();

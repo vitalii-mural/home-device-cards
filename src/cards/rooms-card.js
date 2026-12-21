@@ -53,7 +53,7 @@ class HomeRoomsCard extends HomeNamedSensorListCard {
     const reading = this._escape(this._roomReading(entity, metric));
     return `<button type="button" class="sensor-list-reading rooms-${metric}" data-rooms-metric="${metric}"
       data-action="more" data-entity="${id}" aria-label="${label}: ${reading}" data-label="${label}"
-      ${this._disabled(!this._state(entity))}>${reading}</button>`;
+      ${this._disabled(!this._state(entity))}>${metric === "humidity" ? this._lucideIcon("droplet") : ""}<span>${reading}</span></button>`;
   }
 
   _content() {
@@ -71,7 +71,7 @@ class HomeRoomsCard extends HomeNamedSensorListCard {
     return `<article class="sensor-list">
       <div class="sensor-list-row sensor-list-heading">
         <div class="sensor-list-title">
-          <span class="sensor-list-icon">${this._lucideIcon("thermometer")}</span>
+          <span class="sensor-list-icon">${this._lucideIcon("thermometer")}${this._lucideIcon("wind")}</span>
           <h2>${this._escape(title?.trim() || "Мікроклімат")}</h2>
         </div>
       </div>
@@ -85,7 +85,7 @@ class HomeRoomsCard extends HomeNamedSensorListCard {
       const { entity, roomsMetric, label } = button.dataset;
       if (!all && !has(entity)) continue;
       const reading = this._roomReading(entity, roomsMetric);
-      if (button.textContent !== reading) button.textContent = reading;
+      this._setText("span", reading, button);
       button.setAttribute("aria-label", `${label}: ${reading}`);
       button.disabled = !this._state(entity);
     }

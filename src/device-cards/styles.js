@@ -161,6 +161,7 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
 
 .single-card [data-live-panel="boiler"] .features{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:3px}
 .single-card [data-live-panel="boiler"] .feature{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:6px 3px;font-size:11px;white-space:normal}
+.single-card [data-live-panel="boiler"] .mode-name{min-width:0;overflow-wrap:anywhere}
 .single-card [data-live-panel="boiler"] .boiler-feature-icon{display:inline-grid;place-items:center;flex:0 0 16px;width:16px;height:16px;color:inherit}
 .single-card [data-live-panel="boiler"] .boiler-feature-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .single-card .secondary{font-size:12px}
@@ -314,6 +315,70 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
 }
 .single-card .leak-list-status[data-state=active] {color:var(--k-danger);font-weight:600}
 .single-card .leak-list-status[data-state=offline] {color:var(--k-muted)}
+.single-card .rooms-humidity svg,
+.single-card .sensor-list-icon svg + svg {display:none}
+@media (max-width:600px) {
+  .single-card .sensor-list {padding:0 7px 10px}
+  .single-card .sensor-list-heading {min-height:42px;padding:0 7px;border:0}
+  .single-card .sensor-list-title h2 {font-size:16px}
+  .single-card .sensor-list-icon {flex-basis:19px;height:19px;background:none}
+  .single-card .sensor-list-icon :is(svg,ha-icon) {width:19px;height:19px;--mdc-icon-size:19px}
+  .single-card .sensor-list-icon svg:has(+ svg) {display:none}
+  .single-card .sensor-list-icon svg + svg {display:block}
+  .single-card .sensor-list [role=list] {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,max(30%,84px)),1fr));
+    row-gap:10px;
+    overflow:hidden;
+  }
+  .single-card .sensor-list [role=listitem] {
+    position:relative;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:1fr auto auto;
+    gap:0;
+    padding:0 3px;
+    border:0;
+  }
+  .single-card .sensor-list [role=listitem]::before {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 -1px;
+    border-left:1px solid var(--k-line);
+  }
+  .single-card .sensor-list-name {justify-content:center;gap:5px;font-size:14px;font-weight:500;line-height:20px}
+  .single-card .sensor-list-name :is(ha-icon,ha-state-icon) {
+    flex-basis:17px;height:17px;background:none;color:var(--k-muted);--mdc-icon-size:17px;
+  }
+  .single-card .sensor-list-reading {text-align:center;line-height:1.2}
+  .single-card .rooms-temperature {min-height:34px;font-size:21px;letter-spacing:-.5px}
+  .single-card .rooms-humidity {display:flex;align-items:center;justify-content:center;gap:3px;min-height:26px}
+  .single-card .rooms-humidity svg {display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .single-card .leak-list [role=listitem] {
+    grid-template-columns:20px minmax(0,max-content);
+    grid-template-rows:auto auto;
+    justify-content:center;
+    align-content:center;
+    column-gap:7px;
+    min-height:44px;
+    padding:3px;
+  }
+  .single-card .leak-list .sensor-list-name {display:contents}
+  .single-card .leak-list .sensor-list-name :is(ha-icon,ha-state-icon) {grid-row:1 / 3;height:20px;--mdc-icon-size:20px}
+  .single-card .leak-list-status {min-height:0;padding:0;text-align:left;font-size:12px}
+  .single-card .leak-list-status::after {content:"";position:absolute;inset:0}
+  .single-card .leak-list-status[data-state=normal] {color:var(--k-accent)}
+  .single-card .leak-list [role=listitem]:has([data-state=active]) {
+    background:color-mix(in srgb,var(--k-danger) 10%,transparent);
+    color:var(--k-danger);
+    border-radius:10px;
+  }
+  .single-card .leak-list [role=listitem]:has([data-state=active]) :is(ha-icon,ha-state-icon) {color:inherit}
+  @container device-card (max-width:340px) {
+    .single-card .sensor-list-name {gap:3px;font-size:13px}
+    .single-card .rooms-temperature {font-size:19px}
+    .single-card .leak-list [role=listitem] {column-gap:4px}
+  }
+}
 @container device-card (max-width:230px){
   .single-card .room-sensor-card{--room-side-width:43px;padding:9px 10px;border-radius:16px}
   .single-card .room-header{gap:5px}

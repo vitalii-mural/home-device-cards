@@ -162,6 +162,7 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
 
 .single-card [data-live-panel="boiler"] .features{grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:3px}
 .single-card [data-live-panel="boiler"] .feature{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:6px 3px;font-size:11px;white-space:normal}
+.single-card [data-live-panel="boiler"] .mode-name{min-width:0;overflow-wrap:anywhere}
 .single-card [data-live-panel="boiler"] .boiler-feature-icon{display:inline-grid;place-items:center;flex:0 0 16px;width:16px;height:16px;color:inherit}
 .single-card [data-live-panel="boiler"] .boiler-feature-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .single-card .secondary{font-size:12px}
@@ -315,6 +316,70 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
 }
 .single-card .leak-list-status[data-state=active] {color:var(--k-danger);font-weight:600}
 .single-card .leak-list-status[data-state=offline] {color:var(--k-muted)}
+.single-card .rooms-humidity svg,
+.single-card .sensor-list-icon svg + svg {display:none}
+@media (max-width:600px) {
+  .single-card .sensor-list {padding:0 7px 10px}
+  .single-card .sensor-list-heading {min-height:42px;padding:0 7px;border:0}
+  .single-card .sensor-list-title h2 {font-size:16px}
+  .single-card .sensor-list-icon {flex-basis:19px;height:19px;background:none}
+  .single-card .sensor-list-icon :is(svg,ha-icon) {width:19px;height:19px;--mdc-icon-size:19px}
+  .single-card .sensor-list-icon svg:has(+ svg) {display:none}
+  .single-card .sensor-list-icon svg + svg {display:block}
+  .single-card .sensor-list [role=list] {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,max(30%,84px)),1fr));
+    row-gap:10px;
+    overflow:hidden;
+  }
+  .single-card .sensor-list [role=listitem] {
+    position:relative;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:1fr auto auto;
+    gap:0;
+    padding:0 3px;
+    border:0;
+  }
+  .single-card .sensor-list [role=listitem]::before {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 -1px;
+    border-left:1px solid var(--k-line);
+  }
+  .single-card .sensor-list-name {justify-content:center;gap:5px;font-size:14px;font-weight:500;line-height:20px}
+  .single-card .sensor-list-name :is(ha-icon,ha-state-icon) {
+    flex-basis:17px;height:17px;background:none;color:var(--k-muted);--mdc-icon-size:17px;
+  }
+  .single-card .sensor-list-reading {text-align:center;line-height:1.2}
+  .single-card .rooms-temperature {min-height:34px;font-size:21px;letter-spacing:-.5px}
+  .single-card .rooms-humidity {display:flex;align-items:center;justify-content:center;gap:3px;min-height:26px}
+  .single-card .rooms-humidity svg {display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .single-card .leak-list [role=listitem] {
+    grid-template-columns:20px minmax(0,max-content);
+    grid-template-rows:auto auto;
+    justify-content:center;
+    align-content:center;
+    column-gap:7px;
+    min-height:44px;
+    padding:3px;
+  }
+  .single-card .leak-list .sensor-list-name {display:contents}
+  .single-card .leak-list .sensor-list-name :is(ha-icon,ha-state-icon) {grid-row:1 / 3;height:20px;--mdc-icon-size:20px}
+  .single-card .leak-list-status {min-height:0;padding:0;text-align:left;font-size:12px}
+  .single-card .leak-list-status::after {content:"";position:absolute;inset:0}
+  .single-card .leak-list-status[data-state=normal] {color:var(--k-accent)}
+  .single-card .leak-list [role=listitem]:has([data-state=active]) {
+    background:color-mix(in srgb,var(--k-danger) 10%,transparent);
+    color:var(--k-danger);
+    border-radius:10px;
+  }
+  .single-card .leak-list [role=listitem]:has([data-state=active]) :is(ha-icon,ha-state-icon) {color:inherit}
+  @container device-card (max-width:340px) {
+    .single-card .sensor-list-name {gap:3px;font-size:13px}
+    .single-card .rooms-temperature {font-size:19px}
+    .single-card .leak-list [role=listitem] {column-gap:4px}
+  }
+}
 @container device-card (max-width:230px){
   .single-card .room-sensor-card{--room-side-width:43px;padding:9px 10px;border-radius:16px}
   .single-card .room-header{gap:5px}
@@ -556,12 +621,12 @@ const HOME_DEVICE_CARD_DEFAULTS = {
 const HOME_DEVICE_CARD_FIELDS = {
   boiler: [
     ['boiler_entity', 'Бойлер', 'water_heater,climate'],
-    ['heating_entity', 'ТЕН · стан нагрівання', 'binary_sensor'],
+    ['heating_entity', 'Стан нагрівання', 'binary_sensor'],
     ['keep_warm_entity', 'Підтримання температури', 'binary_sensor'],
     ['heating_time_entity', 'Час до нагрівання', 'sensor'],
-    ['memo_entity', 'Memo U', 'switch'],
-    ['mega_entity', 'Mega Water', 'switch'],
-    ['sterilization_entity', 'Стерилізація', 'switch'],
+    ['memo_entity', 'Режим 1', 'switch'],
+    ['mega_entity', 'Режим 2', 'switch'],
+    ['sterilization_entity', 'Режим 3', 'switch'],
     ['boiler_hours', 'Години · для двох окремих датчиків', 'sensor'],
     ['boiler_minutes', 'Хвилини · для двох окремих датчиків', 'sensor'],
   ],
@@ -1220,220 +1285,13 @@ class HomeNamedSensorListCard extends HomeDeviceStandaloneCard {
     }
   }
 }
-const HOME_MIDEA_ENTITY_REGISTRIES = new WeakMap();
-const HOME_MIDEA_FEATURES = {
-  heating_entity: ["binary_sensor", "_heating"],
-  keep_warm_entity: ["binary_sensor", "_keep_warm"],
-  memo_entity: ["switch", "_memory"],
-  sterilization_entity: ["switch", "_sterilization"],
-};
+const HOME_BOILER_MODES = [
+  ["memo_entity", "house"],
+  ["mega_entity", "droplets"],
+  ["sterilization_entity", "shield-check"],
+];
 
 class HomeBoilerCard extends HomeDeviceStandaloneCard {
-  constructor() {
-    super();
-    this._isConnected = false;
-    this._autoEntities = {};
-    this._autoHeatingTimeSensor = null;
-    this._registryConnection = null;
-    this._registryUnsubscribe = null;
-    this._connectionEventCleanup = null;
-    this._registrySubscriptionToken = 0;
-    this._discoveryToken = 0;
-    this._discoveryEntity = null;
-  }
-
-  setConfig(config) {
-    this._discoveryToken++;
-    this._discoveryEntity = null;
-    this._autoEntities = {};
-    this._autoHeatingTimeSensor = null;
-    super.setConfig(config);
-    if (this._isConnected) {
-      this._observeRegistry(this._hass);
-      this._resolveDeviceEntities();
-    }
-  }
-
-  set hass(hass) {
-    super.hass = hass;
-    if (this._isConnected) {
-      this._observeRegistry(hass);
-      this._resolveDeviceEntities();
-    }
-  }
-
-  connectedCallback() {
-    this._isConnected = true;
-    super.connectedCallback();
-    this._observeRegistry(this._hass);
-    this._resolveDeviceEntities();
-  }
-
-  disconnectedCallback() {
-    this._isConnected = false;
-    super.disconnectedCallback();
-    this._discoveryToken++;
-    this._registrySubscriptionToken++;
-    this._registryUnsubscribe?.();
-    this._registryUnsubscribe = null;
-    this._connectionEventCleanup?.();
-    this._connectionEventCleanup = null;
-    this._registryConnection = null;
-    this._discoveryEntity = null;
-    this._autoEntities = {};
-    this._autoHeatingTimeSensor = null;
-  }
-
-  _observeRegistry(hass) {
-    const connection = hass?.connection;
-    if (!connection || connection === this._registryConnection) return;
-    this._registryUnsubscribe?.();
-    this._registryUnsubscribe = null;
-    this._connectionEventCleanup?.();
-    this._connectionEventCleanup = null;
-    this._registryConnection = connection;
-    this._discoveryToken++;
-    this._discoveryEntity = null;
-    const hadResolvedEntities =
-      Object.keys(this._autoEntities).length > 0 ||
-      this._autoHeatingTimeSensor !== null;
-    this._autoEntities = {};
-    this._autoHeatingTimeSensor = null;
-    if (hadResolvedEntities && this._rendered) this._render();
-    const token = ++this._registrySubscriptionToken;
-    if (!this._isConnected || typeof connection.subscribeEvents !== "function") return;
-    const invalidateRegistry = () => {
-      HOME_MIDEA_ENTITY_REGISTRIES.delete(connection);
-      this._discoveryEntity = null;
-      this._discoveryToken++;
-    };
-    const handleReady = () => {
-      invalidateRegistry();
-      if (this._isConnected) this._resolveDeviceEntities();
-    };
-    if (
-      typeof connection.addEventListener === "function" &&
-      typeof connection.removeEventListener === "function"
-    ) {
-      connection.addEventListener("disconnected", invalidateRegistry);
-      connection.addEventListener("ready", handleReady);
-      this._connectionEventCleanup = () => {
-        connection.removeEventListener("disconnected", invalidateRegistry);
-        connection.removeEventListener("ready", handleReady);
-      };
-    }
-    Promise.resolve(
-      connection.subscribeEvents(() => {
-        HOME_MIDEA_ENTITY_REGISTRIES.delete(connection);
-        this._discoveryEntity = null;
-        this._discoveryToken++;
-        this._resolveDeviceEntities();
-      }, "entity_registry_updated"),
-    )
-      .then((unsubscribe) => {
-        if (token !== this._registrySubscriptionToken || !this._isConnected)
-          unsubscribe?.();
-        else this._registryUnsubscribe = unsubscribe;
-      })
-      .catch(() => {});
-  }
-
-  async _resolveDeviceEntities() {
-    const hass = this._hass;
-    const primaryId = this._config?.boiler_entity;
-    const connection = hass?.connection;
-    if (
-      !this._isConnected ||
-      !primaryId?.startsWith("water_heater.") ||
-      typeof hass?.callWS !== "function" ||
-      !connection
-    )
-      return;
-    if (this._discoveryEntity === primaryId) return;
-    this._discoveryEntity = primaryId;
-    const token = ++this._discoveryToken;
-    let registryPromise = HOME_MIDEA_ENTITY_REGISTRIES.get(connection);
-    if (!registryPromise) {
-      registryPromise = Promise.resolve()
-        .then(() => hass.callWS({ type: "config/entity_registry/list" }))
-        .then((registry) => (Array.isArray(registry) ? registry : null))
-        .catch(() => {
-          HOME_MIDEA_ENTITY_REGISTRIES.delete(connection);
-          return null;
-        });
-      HOME_MIDEA_ENTITY_REGISTRIES.set(connection, registryPromise);
-    }
-    const registry = await registryPromise;
-    if (
-      token !== this._discoveryToken ||
-      !this._isConnected ||
-      this._hass?.connection !== connection ||
-      this._config?.boiler_entity !== primaryId ||
-      !Array.isArray(registry)
-    )
-      return;
-    const primary = registry.find((entry) => entry.entity_id === primaryId);
-    const suffix = "_water_heater";
-    if (
-      primary?.platform !== "midea_ac_lan" ||
-      primary.disabled_by != null ||
-      !primary.device_id ||
-      !primary.config_entry_id ||
-      typeof primary.unique_id !== "string" ||
-      !primary.unique_id.endsWith(suffix)
-    ) {
-      this._applyAutoEntities({}, null, token);
-      return;
-    }
-    const baseUniqueId = primary.unique_id.slice(0, -suffix.length);
-    const matches = (domain, entitySuffix) => {
-      const candidates = registry.filter(
-        (entry) =>
-          entry.entity_id?.startsWith(`${domain}.`) &&
-          entry.platform === "midea_ac_lan" &&
-          entry.device_id === primary.device_id &&
-          entry.config_entry_id === primary.config_entry_id &&
-          entry.disabled_by == null &&
-          entry.unique_id === `${baseUniqueId}${entitySuffix}`,
-      );
-      return candidates.length === 1 ? candidates[0].entity_id : null;
-    };
-    const resolved = {};
-    for (const [key, [domain, entitySuffix]] of Object.entries(HOME_MIDEA_FEATURES)) {
-      if (!this._config[key]) {
-        const entityId = matches(domain, entitySuffix);
-        if (entityId) resolved[key] = entityId;
-      }
-    }
-    const timeSensor =
-      this._config.heating_time_entity || this._config.boiler_hours || this._config.boiler_minutes
-        ? null
-        : matches("sensor", "_heating_time_remaining");
-    this._applyAutoEntities(resolved, timeSensor, token);
-  }
-
-  _applyAutoEntities(entities, timeSensor, token) {
-    if (token !== this._discoveryToken) return;
-    const changed =
-      JSON.stringify(this._autoEntities) !== JSON.stringify(entities) ||
-      this._autoHeatingTimeSensor !== timeSensor;
-    this._autoEntities = entities;
-    this._autoHeatingTimeSensor = timeSensor;
-    if (changed && this._rendered) this._render();
-  }
-
-  _featureEntity(key) {
-    return this._config?.[key] || this._autoEntities[key] || null;
-  }
-
-  _entityIds() {
-    return [
-      ...super._entityIds(),
-      ...Object.values(this._autoEntities),
-      this._autoHeatingTimeSensor,
-    ].filter(Boolean);
-  }
-
   _heatingMinutes(attributes) {
     if (this._config.heating_time_entity)
       return this._sensorMinutes(this._config.heating_time_entity);
@@ -1443,7 +1301,7 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
     const minutes = this._value(this._config.boiler_minutes);
     if (hours !== null && minutes !== null && hours >= 0 && minutes >= 0)
       return hours * 60 + minutes;
-    return this._sensorMinutes(this._autoHeatingTimeSensor);
+    return null;
   }
 
   _sensorMinutes(entity) {
@@ -1465,8 +1323,8 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
   }
 
   _boilerCycle(attributes, on) {
-    const heater = this._state(this._featureEntity("heating_entity"))?.state;
-    const warm = this._state(this._featureEntity("keep_warm_entity"))?.state;
+    const heater = this._state(this._config.heating_entity)?.state;
+    const warm = this._state(this._config.keep_warm_entity)?.state;
     const heating = on && (heater === "on" ||
       (heater !== "off" && (attributes.hvac_action === "heating" || attributes.heating === true)));
     const keepWarm = warm === "on" ||
@@ -1523,25 +1381,27 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
     <div class="time" data-live="boiler-time" ${heating && time ? "" : "hidden"}>${this._icon("clock-outline")}<span>До нагрівання · ${time}</span></div>${this._boilerFeatures()}</article>`;
   }
 
+  _modeName(entity) {
+    const state = this._state(entity);
+    return (state && this._hass.formatEntityName?.(state, { type: "entity" })) ||
+      state?.attributes?.friendly_name || entity;
+  }
+
   _boilerFeatures() {
-    const definitions = [
-      ["memo_entity", "Memo U", "house"],
-      ["mega_entity", "Mega Water", "droplets"],
-      ["sterilization_entity", "Стерилізація", "shield-check"],
-    ];
-    const buttons = definitions
-      .map(([key, label, icon]) => {
-        const entity = this._featureEntity(key),
-          feature = this._state(entity);
+    const buttons = HOME_BOILER_MODES
+      .map(([key, icon]) => {
+        const entity = this._config[key];
         if (!entity) return "";
+        const feature = this._state(entity);
+        const label = this._modeName(entity);
         const unavailable = feature && !this._available(entity);
         const title = unavailable ? `${label}: тимчасово недоступно` : label;
-        return `<button class="feature" data-action="feature" data-entity="${this._escape(entity)}" title="${this._escape(title)}" aria-label="${this._escape(title)}" aria-pressed="${feature?.state === "on"}" ${feature ? this._disabled(!this._available(entity), entity) : "hidden disabled"}><span class="boiler-feature-icon">${this._lucideIcon(icon)}</span><span>${label}</span></button>`;
+        return `<button class="feature" data-action="feature" data-entity="${this._escape(entity)}" title="${this._escape(title)}" aria-label="${this._escape(title)}" aria-pressed="${feature?.state === "on"}" ${feature ? this._disabled(!this._available(entity), entity) : "hidden disabled"}><span class="boiler-feature-icon">${this._lucideIcon(icon)}</span><span class="mode-name">${this._escape(label)}</span></button>`;
       })
       .join("");
     if (!buttons) return "";
-    const hasVisibleFeature = definitions.some(([key]) =>
-      this._state(this._featureEntity(key)),
+    const hasVisibleFeature = HOME_BOILER_MODES.some(([key]) =>
+      this._state(this._config[key]),
     );
     return `<div class="features" role="group" aria-label="Режими бойлера" ${hasVisibleFeature ? "" : "hidden"}>${buttons}</div>`;
   }
@@ -1573,16 +1433,10 @@ class HomeBoilerCard extends HomeDeviceStandaloneCard {
       this._setHidden(`[data-live="${unit}"]`, missing, panel);
     }
     let hasVisibleFeature = false;
-    for (const [key, label] of [
-      ["memo_entity", "Memo U"],
-      ["mega_entity", "Mega Water"],
-      ["sterilization_entity", "Стерилізація"],
-    ]) {
-      const entity = this._featureEntity(key);
-      const button = Array.from(
-        panel.querySelectorAll('[data-action="feature"]'),
-      ).find((candidate) => candidate.dataset.entity === entity);
-      if (!button) continue;
+    for (const button of panel.querySelectorAll('[data-action="feature"]')) {
+      const entity = button.dataset.entity;
+      const label = this._modeName(entity);
+      this._setText(".mode-name", label, button);
       const feature = this._state(entity),
         exists = !!feature,
         available = this._available(entity);
@@ -2941,7 +2795,7 @@ class HomeLeakListCard extends HomeNamedSensorListCard {
       const state = this._state(entity);
       const status = homeBinarySensorStatus(state, "Виявлено воду", "Сухо");
       return `<div class="sensor-list-row" role="listitem">
-        <span class="sensor-list-name">${icon}${this._escape(label)}</span>
+        <span class="sensor-list-name">${icon}<span>${this._escape(label)}</span></span>
         <button type="button" class="sensor-list-reading leak-list-status" data-action="more"
           data-entity="${this._escape(entity)}" data-state="${status.state}" data-label="${this._escape(label)}"
           aria-label="${this._escape(label)}: ${status.label}" ${this._disabled(!state)}>${status.label}</button>
@@ -3030,7 +2884,7 @@ class HomeRoomsCard extends HomeNamedSensorListCard {
     const reading = this._escape(this._roomReading(entity, metric));
     return `<button type="button" class="sensor-list-reading rooms-${metric}" data-rooms-metric="${metric}"
       data-action="more" data-entity="${id}" aria-label="${label}: ${reading}" data-label="${label}"
-      ${this._disabled(!this._state(entity))}>${reading}</button>`;
+      ${this._disabled(!this._state(entity))}>${metric === "humidity" ? this._lucideIcon("droplet") : ""}<span>${reading}</span></button>`;
   }
 
   _content() {
@@ -3048,7 +2902,7 @@ class HomeRoomsCard extends HomeNamedSensorListCard {
     return `<article class="sensor-list">
       <div class="sensor-list-row sensor-list-heading">
         <div class="sensor-list-title">
-          <span class="sensor-list-icon">${this._lucideIcon("thermometer")}</span>
+          <span class="sensor-list-icon">${this._lucideIcon("thermometer")}${this._lucideIcon("wind")}</span>
           <h2>${this._escape(title?.trim() || "Мікроклімат")}</h2>
         </div>
       </div>
@@ -3062,7 +2916,7 @@ class HomeRoomsCard extends HomeNamedSensorListCard {
       const { entity, roomsMetric, label } = button.dataset;
       if (!all && !has(entity)) continue;
       const reading = this._roomReading(entity, roomsMetric);
-      if (button.textContent !== reading) button.textContent = reading;
+      this._setText("span", reading, button);
       button.setAttribute("aria-label", `${label}: ${reading}`);
       button.disabled = !this._state(entity);
     }

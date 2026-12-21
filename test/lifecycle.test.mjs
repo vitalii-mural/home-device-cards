@@ -516,204 +516,30 @@ test("boiler editor exposes sensor and switch selectors directly", async () => {
   }
 });
 
-test("Midea Local features resolve by exact registry identity and explicit bindings win", async () => {
+test("boiler uses only selected entities and labels switches from HA", async () => {
   const { registry } = await loadCards();
-  const card = new (registry.get("home-boiler-card"))();
-  card._render = () => {
-    card._rendered = true;
-  };
-  card._updateDynamic = () => {};
-  card.connectedCallback();
-  const primary = {
-    entity_id: "water_heater.tank",
-    unique_id: "midea_ac_lan.DEVICE_water_heater",
-    platform: "midea_ac_lan",
-    device_id: "device-1",
-    config_entry_id: "entry-1",
-    disabled_by: null,
-  };
-  const entry = (entity_id, suffix, overrides = {}) => ({
-    entity_id,
-    unique_id: `midea_ac_lan.DEVICE${suffix}`,
-    platform: "midea_ac_lan",
-    device_id: "device-1",
-    config_entry_id: "entry-1",
-    disabled_by: null,
-    ...overrides,
-  });
-  const entries = [
-    primary,
-    entry("switch.memo", "_memory"),
-    entry("switch.sterilization", "_sterilization"),
-    entry("sensor.heating_time", "_heating_time_remaining"),
-    entry("binary_sensor.element", "_heating"),
-    entry("binary_sensor.keep_warm", "_keep_warm"),
-    entry("switch.other_device", "_memory", { device_id: "device-2" }),
-    entry("switch.other_entry", "_sterilization", { config_entry_id: "entry-2" }),
-    entry("switch.disabled", "_memory", { disabled_by: "user" }),
-    entry("switch.other_platform", "_memory", { platform: "tuya" }),
-  ];
-  const listeners = new Map();
-  const connectionListeners = new Map();
-  const connection = {
-    subscribeEvents(callback, eventType) {
-      listeners.set(eventType, callback);
-      return () => listeners.delete(eventType);
-    },
-    addEventListener(eventType, callback) {
-      connectionListeners.set(eventType, callback);
-    },
-    removeEventListener(eventType) {
-      connectionListeners.delete(eventType);
-    },
-  };
-  let registryCalls = 0;
-  card.setConfig({ boiler_entity: "water_heater.tank", memo_entity: "switch.manual" });
-  card.hass = {
-    states: { "water_heater.tank": { state: "heat", attributes: {} } },
-    connection,
-    callWS: async ({ type }) => {
-      assert.equal(type, "config/entity_registry/list");
-      registryCalls++;
-      return entries;
-    },
-  };
-  await new Promise(setImmediate);
-  assert.equal(registryCalls, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(card._autoEntities)), {
-    heating_entity: "binary_sensor.element",
-    keep_warm_entity: "binary_sensor.keep_warm",
-    sterilization_entity: "switch.sterilization",
-  });
-  assert.equal(card._autoHeatingTimeSensor, "sensor.heating_time");
-  assert.equal(card._featureEntity("memo_entity"), "switch.manual");
-  assert.ok(card._entityIds().includes("sensor.heating_time"));
-
-  const renamed = entries.map((item) =>
-    item.entity_id === "switch.sterilization"
-      ? { ...item, entity_id: "switch.uv_sterilization" }
-      : item,
-  );
-  card._hass.callWS = async () => {
-    registryCalls++;
-    return renamed;
-  };
-  listeners.get("entity_registry_updated")();
-  await new Promise(setImmediate);
-  assert.equal(card._featureEntity("sterilization_entity"), "switch.uv_sterilization");
-  connectionListeners.get("disconnected")();
-  assert.equal(registryCalls, 2);
-  connectionListeners.get("ready")();
-  await new Promise(setImmediate);
-  assert.equal(registryCalls, 3);
-  assert.equal(card._featureEntity("sterilization_entity"), "switch.uv_sterilization");
-  const replacementConnection = { subscribeEvents: () => () => {} };
-  card.hass = {
-    states: card._hass.states,
-    connection: replacementConnection,
-    callWS: async () =>
-      renamed.map((item) =>
-        item.entity_id === "switch.uv_sterilization"
-          ? { ...item, entity_id: "switch.replaced_sterilization" }
-          : item,
-      ),
-  };
-  await new Promise(setImmediate);
-  assert.equal(
-    card._featureEntity("sterilization_entity"),
-    "switch.replaced_sterilization",
-  );
+  const Card = registry.get("home-boiler-card");
+  const card = new Card();
+  const form = Card.getConfigForm();
+  const modes = form.schema.filter(field => field.selector?.entity?.domain[0] === "switch");
+  assert.deepEqual(Array.from(modes, form.computeLabel), ["Режим 1", "Режим 2", "Режим 3"]);
+  card._render = () => {};
+  card.setConfig({ boiler_entity: "climate.tank" });
+  card._hass = { states: {
+    "climate.tank": { state: "heat", attributes: {} },
+    "switch.eco": { state: "on", attributes: { friendly_name: "Eco <test>" } },
+  } };
+  assert.equal(card._boilerFeatures(), "");
+  assert.equal(card._boilerCycle({ hvac_action: "heating" }, true).heating, true);
+  card.setConfig({ boiler_entity: "climate.tank", memo_entity: "switch.eco" });
+  assert.match(card._boilerFeatures(), /Eco &lt;test&gt;/);
+  assert.ok(card._entityIds().includes("switch.eco"));
+  card.setConfig({ boiler_entity: "water_heater.other" });
+  assert.equal(card._boilerFeatures(), "");
+  assert.equal(card._entityIds().includes("switch.eco"), false);
 });
 
-test("boiler discovery ignores stale responses and API errors", async () => {
-  const { registry } = await loadCards();
-  const card = new (registry.get("home-boiler-card"))();
-  card._render = () => {
-    card._rendered = true;
-  };
-  card._updateDynamic = () => {};
-  card.connectedCallback();
-  let resolveRegistry;
-  const connection = { subscribeEvents: () => () => {} };
-  card.setConfig({ boiler_entity: "water_heater.first" });
-  card.hass = {
-    states: {},
-    connection,
-    callWS: () => new Promise((resolve) => (resolveRegistry = resolve)),
-  };
-  await new Promise(setImmediate);
-  await new Promise(setImmediate);
-  card.setConfig({ boiler_entity: "climate.not_midea" });
-  resolveRegistry([
-    {
-      entity_id: "water_heater.first",
-      unique_id: "midea_ac_lan.DEVICE_water_heater",
-      platform: "midea_ac_lan",
-      device_id: "device-1",
-      config_entry_id: "entry-1",
-      disabled_by: null,
-    },
-    {
-      entity_id: "switch.memo",
-      unique_id: "midea_ac_lan.DEVICE_memory",
-      platform: "midea_ac_lan",
-      device_id: "device-1",
-      config_entry_id: "entry-1",
-      disabled_by: null,
-    },
-  ]);
-  await new Promise(setImmediate);
-  assert.deepEqual(JSON.parse(JSON.stringify(card._autoEntities)), {});
-
-  const failing = new (registry.get("home-boiler-card"))();
-  failing._render = () => {
-    failing._rendered = true;
-  };
-  failing._updateDynamic = () => {};
-  failing.connectedCallback();
-  failing.setConfig({ boiler_entity: "water_heater.explicit" });
-  const retryListeners = new Map();
-  let failingCalls = 0;
-  const retryConnection = {
-    subscribeEvents(callback, eventType) {
-      retryListeners.set(eventType, callback);
-      return () => retryListeners.delete(eventType);
-    },
-  };
-  failing.hass = {
-    states: {},
-    connection: retryConnection,
-    callWS: async () => {
-      failingCalls++;
-      if (failingCalls > 1)
-        return [
-          {
-            entity_id: "water_heater.explicit",
-            unique_id: "midea_ac_lan.DEVICE_water_heater",
-            platform: "midea_ac_lan",
-            device_id: "device-1",
-            config_entry_id: "entry-1",
-          },
-          {
-            entity_id: "switch.memo",
-            unique_id: "midea_ac_lan.DEVICE_memory",
-            platform: "midea_ac_lan",
-            device_id: "device-1",
-            config_entry_id: "entry-1",
-          },
-        ];
-      throw new Error("registry unavailable");
-    },
-  };
-  await new Promise(setImmediate);
-  assert.equal(failing._featureEntity("memo_entity"), null);
-  retryListeners.get("entity_registry_updated")();
-  await new Promise(setImmediate);
-  assert.equal(failingCalls, 2);
-  assert.equal(failing._featureEntity("memo_entity"), "switch.memo");
-});
-
-test("boiler remaining time prefers its attribute and converts sensor units", async () => {
+test("boiler remaining time prefers the selected sensor and converts sensor units", async () => {
   const { registry } = await loadCards();
   const card = new (registry.get("home-boiler-card"))();
   card._config = {
@@ -721,7 +547,8 @@ test("boiler remaining time prefers its attribute and converts sensor units", as
     boiler_hours: null,
     boiler_minutes: null,
   };
-  card._autoHeatingTimeSensor = "sensor.remaining";
+  assert.equal(card._heatingMinutes({ heating_time_remaining: 12 }), 12);
+  card._config.heating_time_entity = "sensor.remaining";
   card._hass = {
     states: {
       "sensor.remaining": {
@@ -731,7 +558,7 @@ test("boiler remaining time prefers its attribute and converts sensor units", as
     },
   };
   assert.equal(card._heatingMinutes({}), 1.5);
-  assert.equal(card._heatingMinutes({ heating_time_remaining: 12 }), 12);
+  assert.equal(card._heatingMinutes({ heating_time_remaining: 12 }), 1.5);
   assert.equal(card._formatHeatingTime(card._heatingMinutes({})), "2 хв");
   card._hass.states["sensor.remaining"] = {
     state: "1.5",
@@ -832,7 +659,7 @@ test("standalone card markup and sizing match pre-refactor characterization", as
 test("configured live-card markup matches pre-refactor characterization", async () => {
   const { registry } = await loadCards();
   const contracts = [
-    ["home-boiler-card", "2090f4390b9384c88965e895c27537f54abb7e0263223ea5b1626d3a01777298"],
+    ["home-boiler-card", "132dce8ce16f8060e929a8568950801104ed32279764438811802ef4a1fb4cfa"],
     ["home-air-card", "6728d78d46273ba2924dbfb227a10ab63911da4e5845f24400f20c6d30d4cd40"],
     ["home-room-card", "26cf1a038b7fcf7a8f53377ced22c86bcbebd4be5c72ed1e04db85ad173550f3"],
     ["home-socket-card", "76c865a15f02e1f7b687c908769df0cda8f943df150042e0e9199876d186a9e5"],

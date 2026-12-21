@@ -154,14 +154,13 @@ remote_entity: remote.example_tv
 media_player_entity: media_player.example_tv
 ```
 
-For the boiler, Midea Local heating, keep-warm, Memo U and sterilization entities are detected
-automatically when they share the selected water heater's Midea Local device
-entry. The card also uses that device's remaining-heating-time sensor when the
-water heater does not expose `heating_time_remaining`. The visual editor exposes
-all bindings directly, including `heating_entity`, `keep_warm_entity` and
-`heating_time_entity` for a single duration sensor. Detection uses Home
-Assistant entity-registry identity; it does not infer entities from names or
-entity IDs, and does not auto-map Mega Water.
+For the boiler, select a water heater or climate entity. Optional heating and
+keep-warm binary sensors, a duration sensor (or separate hour/minute sensors)
+and up to three switches can be selected in the editor. Mode labels come from
+Home Assistant. The three switch fields keep their existing configuration keys
+(`memo_entity`, `mega_entity`, `sterilization_entity`) for compatibility.
+When upgrading from automatic discovery, select the desired entities explicitly.
+Empty fields do not bind other devices. The boiler's own attributes still work.
 
 ```yaml
 type: custom:home-room-card

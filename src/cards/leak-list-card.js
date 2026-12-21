@@ -44,7 +44,7 @@ class HomeLeakListCard extends HomeNamedSensorListCard {
       const state = this._state(entity);
       const status = homeBinarySensorStatus(state, "Виявлено воду", "Сухо");
       return `<div class="sensor-list-row" role="listitem">
-        <span class="sensor-list-name">${icon}${this._escape(label)}</span>
+        <span class="sensor-list-name">${icon}<span>${this._escape(label)}</span></span>
         <button type="button" class="sensor-list-reading leak-list-status" data-action="more"
           data-entity="${this._escape(entity)}" data-state="${status.state}" data-label="${this._escape(label)}"
           aria-label="${this._escape(label)}: ${status.label}" ${this._disabled(!state)}>${status.label}</button>
