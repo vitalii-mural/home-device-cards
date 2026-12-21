@@ -1,3 +1,7 @@
+## 1.1.35
+
+- Show sensor selectors directly in the boiler card editor. Detect Midea heating and keep-warm sensors automatically and restore the remaining heating time during active heating.
+
 ## 1.1.34
 
 - A socket turns off as soon as the power button has been held for half a second. Releasing early or starting to scroll during the hold cancels the command.
