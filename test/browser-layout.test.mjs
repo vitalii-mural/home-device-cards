@@ -845,6 +845,8 @@ test("sensor lists fit three columns on phones and keep desktop rows in narrow p
           const items = [...panel.querySelectorAll("[role=listitem]")];
           return {
             rows: new Set(items.map(item => item.offsetTop)).size,
+            iconVisible: items[0].querySelector(".sensor-list-name :is(ha-icon,ha-state-icon)").offsetWidth > 0,
+            sizes: [...items[0].querySelectorAll("button")].map(button => getComputedStyle(button).fontSize),
             height: panel.offsetHeight,
             fits: [panel, ...items, ...panel.querySelectorAll("button")].every(el => el.scrollWidth <= el.clientWidth),
             header: panel.querySelector(".sensor-list-heading").offsetHeight,
@@ -852,6 +854,9 @@ test("sensor lists fit three columns on phones and keep desktop rows in narrow p
         }));
       assert.equal(bounds.length, 2);
       assert.equal(bounds[0].header, bounds[1].header);
+      assert.equal(bounds[0].iconVisible, width === 900);
+      assert.deepEqual(bounds[0].sizes, width === 900 ? ["14px", "14px"] : ["18px", "13px"]);
+      assert.ok(bounds[1].iconVisible);
       for (const panel of bounds) {
         assert.equal(panel.rows, width === 900 ? 3 : 1);
         assert.ok(panel.fits);

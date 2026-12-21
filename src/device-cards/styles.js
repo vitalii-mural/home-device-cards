@@ -350,9 +350,14 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
     flex-basis:17px;height:17px;background:none;color:var(--k-muted);--mdc-icon-size:17px;
   }
   .single-card .sensor-list-reading {text-align:center;line-height:1.2}
-  .single-card .rooms-temperature {min-height:34px;font-size:21px;letter-spacing:-.5px}
-  .single-card .rooms-humidity {display:flex;align-items:center;justify-content:center;gap:3px;min-height:26px}
-  .single-card .rooms-humidity svg {display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .single-card .rooms-list .sensor-list-name {font-size:13px;color:color-mix(in srgb,var(--k-text),var(--k-muted))}
+  .single-card .rooms-list .sensor-list-name :is(ha-icon,ha-state-icon) {display:none}
+  .single-card .rooms-temperature {min-height:28px;font-size:18px;letter-spacing:-.35px}
+  .single-card .rooms-humidity {
+    display:flex;align-items:center;justify-content:center;gap:3px;min-height:24px;
+    font-size:13px;font-weight:400;color:color-mix(in srgb,var(--k-muted) 80%,var(--k-cool));
+  }
+  .single-card .rooms-humidity svg {display:block;width:13px;height:13px;fill:none;stroke:var(--k-cool);stroke-width:1.8}
   .single-card .leak-list [role=listitem] {
     grid-template-columns:20px minmax(0,max-content);
     grid-template-rows:auto auto;
@@ -375,7 +380,6 @@ const HOME_DEVICE_FEEDBACK_STYLE = `
   .single-card .leak-list [role=listitem]:has([data-state=active]) :is(ha-icon,ha-state-icon) {color:inherit}
   @container device-card (max-width:340px) {
     .single-card .sensor-list-name {gap:3px;font-size:13px}
-    .single-card .rooms-temperature {font-size:19px}
     .single-card .leak-list [role=listitem] {column-gap:4px}
   }
 }

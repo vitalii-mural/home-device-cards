@@ -1,3 +1,7 @@
+## 1.1.37
+
+- Simplify the mobile room list with text-only room names, 18 px temperatures and smaller, muted humidity readings. Desktop and leak sensor layouts are unchanged.
+
 ## 1.1.36
 
 - Show rooms and leak sensors in compact columns on screens up to 600 px wide. Highlight the affected sensor when water is detected. Desktop layouts stay unchanged.

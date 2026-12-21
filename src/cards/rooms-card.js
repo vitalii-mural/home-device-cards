@@ -68,7 +68,7 @@ class HomeRoomsCard extends HomeNamedSensorListCard {
         ${this._roomReadingButton(room.humidity_entity, "humidity", name)}
       </div>`;
     }).join("");
-    return `<article class="sensor-list">
+    return `<article class="sensor-list rooms-list">
       <div class="sensor-list-row sensor-list-heading">
         <div class="sensor-list-title">
           <span class="sensor-list-icon">${this._lucideIcon("thermometer")}${this._lucideIcon("wind")}</span>
